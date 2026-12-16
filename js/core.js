@@ -64,7 +64,7 @@ function loadState() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {}
   S = deepMerge(fresh(), saved || {});
-  checkPlan();
+  checkPlan(); migrateChar();
 }
 function deepMerge(base, add) {
   for (const k in add) {
@@ -141,6 +141,8 @@ const lockIcon = `<span class="lock" aria-label="Premium">${img("action-lock", "
 function lockCard(title, what, compact = false) {
   return `<div class="lockcard ${compact ? "compact" : ""}">${img("action-lock", "lockimg")}<div><b>${esc(title)}</b><p>${esc(what)}</p></div><button class="btn gold sm" data-act="go" data-to="premium">See Premium</button></div>`;
 }
+/* Free plan: show a lock on anything that will ask for Premium when tapped */
+const lockIf = cond => cond ? " " + lockIcon : "";
 function gate(feature) { if (premium()) return true; upsell(feature); return false; }
 function upsell(feature) {
   modal(`<div class="upsell">${img("parol-3-glowing", "upimg")}<h2>Premium yan!</h2><p>${esc(feature)} is part of Kubo Premium. One payment of <b>${C.plans.pro.price}</b> unlocks everything for all of ${C.year}.</p>

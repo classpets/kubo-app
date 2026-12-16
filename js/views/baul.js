@@ -110,7 +110,7 @@ const TABS = {
   },
   alkansya() {
     const limit = !premium() && S.jars.length >= C.free.jars;
-    return `<div class="cardhead pad"><h2>Mga alkansya</h2><button class="btn sm" data-act="jar-new">${img("action-add", "bi")} New jar</button></div>
+    return `<div class="cardhead pad"><h2>Mga alkansya</h2><button class="btn sm" data-act="jar-new">${img("action-add", "bi")} New jar${lockIf(limit)}</button></div>
     ${limit ? `<p class="muted small">${lockIcon} Free plan has ${C.free.jars} jar. Premium gives unlimited jars.</p>` : ""}
     <div class="jars">${S.jars.map(j => `<section class="card jar big">
       <div class="jarart">${img(ALK[jarStage(j) - 1], "alk", "")}${img("jar-" + (JAR_COLORS.includes(j.color) ? j.color : "green"), "jarc", "")}</div>
@@ -124,7 +124,7 @@ const TABS = {
   bayarin() {
     const vb = visibleBills(), hidden = S.bills.length - vb.length, late = vb.filter(b => billStatus(b) === "overdue");
     return `<div class="grid">
-      <section class="card span7"><div class="cardhead"><h2>Bayarin</h2><button class="btn sm" data-act="bill-new">${img("action-add", "bi")} Bill</button></div>
+      <section class="card span7"><div class="cardhead"><h2>Bayarin</h2><button class="btn sm" data-act="bill-new">${img("action-add", "bi")} Bill${lockIf(!premium() && S.bills.length >= C.free.bills)}</button></div>
         ${vb.map(billCard).join("") || `<p class="empty">Add your bills (kuryente, tubig, upa, wifi) and Kubo will remind you.</p>`}
         ${hidden > 0 ? `<p class="muted small">${lockIcon} ${hidden} more bill${hidden > 1 ? "s" : ""} hidden. Free plan tracks ${C.free.bills} bills.</p>` : !premium() && S.bills.length >= C.free.bills ? `<p class="muted small">${lockIcon} Free plan tracks ${C.free.bills} bills. Premium is unlimited.</p>` : ""}
       </section>
@@ -292,6 +292,7 @@ on("box-idel", el => { const b = S.boxes.find(x => x.id === el.dataset.b); b.ite
 on("box-ship", el => { const b = S.boxes.find(x => x.id === el.dataset.id); b.shipped = today(); save(); sfx("cheer"); burstAt(el); refresh(); toast("Naipadala na ang box! Sana makarating nang buo.", "balikbayan-3-shaking"); });
 on("box-del", el => ask("Delete this box?", "Delete", () => { S.boxes = S.boxes.filter(x => x.id !== el.dataset.id); save(); refresh(); }, true));
 on("csv", () => {
+  if (!gate("CSV export")) return;
   const rows = [["Date", "Type", "Category", "Note", "Amount", "Currency"], ...[...S.money].sort((a, b) => a.date.localeCompare(b.date)).map(m => [m.date, m.type === "in" ? "Kita" : "Gastos", m.cat, m.note, m.amount, S.profile.currency])];
   download(`kubo-2027-money-${today()}.csv`, "﻿" + toCSV(rows), "text/csv"); toast("CSV downloaded. Open it in Excel or Google Sheets.");
 });

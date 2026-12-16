@@ -17,6 +17,7 @@ let salaMonth = null, salaView = "month", salaDay = null;
 const eventsOn = d => S.events.filter(e => e.date === d).sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
 const isPayday = d => { const x = toDate(d), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return (S.profile.paydays || []).some(p => Math.min(p, last) === x.getDate()); };
 const billsOn = d => { const x = toDate(d), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return S.bills.filter(b => Math.min(b.dueDay, last) === x.getDate()); };
+const evFull = d => { const x = toDate(d); return !premium() && eventsInMonth(x.getFullYear(), x.getMonth()) >= C.free.eventsPerMonth; };
 function eventsInMonth(y, m) { const pre = `${y}-${pad(m + 1)}`; return S.events.filter(e => e.date.startsWith(pre)).length; }
 
 /* Google Calendar "add" link and .ics files: no sign-in, no Google review needed */
@@ -91,12 +92,12 @@ function weekGrid(anchor) {
 function dayPanel(ds) {
   const evs = eventsOn(ds);
   return `<div class="daypanel">
-    <div class="cardhead"><h3>${niceDate(ds)}</h3><button class="btn sm" data-act="ev-new" data-d="${ds}">${img("action-add", "bi")} Event</button></div>
+    <div class="cardhead"><h3>${niceDate(ds)}</h3><button class="btn sm" data-act="ev-new" data-d="${ds}">${img("action-add", "bi")} Event${lockIf(evFull(ds))}</button></div>
     ${HOLIDAYS[ds] ? `<p class="holtag">${img("deco-banderitas", "")} ${esc(HOLIDAYS[ds])}</p>` : ""}
     ${isPayday(ds) ? `<p class="paytag">${img("notif-sweldo-day", "")} Sweldo day!</p>` : ""}
     ${billsOn(ds).map(b => `<p class="paytag">${img("bill", "")} ${u(b.name)} due · ${money(b.amount)}</p>`).join("")}
     <ul class="evlist">${evs.map(e => `<li style="--c:${col(e.color)}"><div><b>${esc(e.title)}</b><small>${e.time ? fmtTime(e.time) + (e.end ? "–" + fmtTime(e.end) : "") : "Buong araw"}${e.place ? " · " + u(e.place) : ""}</small>${e.note ? `<p>${u(e.note)}</p>` : ""}</div>
-      <div class="evbtns"><a class="btn xs ghost" href="${gcalLink(e)}" target="_blank" rel="noopener" data-act="${premium() ? "" : "gcal-lock"}">+ Google</a><button class="btn xs ghost" data-act="ev-ics" data-id="${e.id}">+ Apple / Outlook</button><button class="btn xs ghost" data-act="ev-edit" data-id="${e.id}">Edit</button></div></li>`).join("") || `<li class="empty">Walang lakad. Free day!</li>`}</ul>
+      <div class="evbtns"><a class="btn xs ghost" href="${gcalLink(e)}" target="_blank" rel="noopener" data-act="${premium() ? "" : "gcal-lock"}">+ Google${lockIf(!premium())}</a><button class="btn xs ghost" data-act="ev-ics" data-id="${e.id}">+ Apple / Outlook${lockIf(!premium())}</button><button class="btn xs ghost" data-act="ev-edit" data-id="${e.id}">Edit</button></div></li>`).join("") || `<li class="empty">Walang lakad. Free day!</li>`}</ul>
   </div>`;
 }
 
@@ -123,14 +124,14 @@ VIEWS.sala = () => {
     <section class="card span4">${dayPanel(salaDay)}</section>
     <section class="card span12 notes-card">
       <div class="cardhead"><h2>Notes sa ref</h2><div class="row gap">
-        <button class="btn sm" data-act="note-new">${img("action-add", "bi")} New note</button></div></div>
+        <button class="btn sm" data-act="note-new">${img("action-add", "bi")} New note${lockIf(atLimit)}</button></div></div>
       ${atLimit ? `<p class="muted small">${lockIcon} Free plan keeps ${C.free.notes} notes. Premium is unlimited.</p>` : ""}
       <div class="notes">${notes.map(no => `<article class="note" style="--n:${col(no.color, NOTE_COLORS[0])}"><button class="pin ${no.pin ? "on" : ""}" data-act="note-pin" data-id="${no.id}" aria-label="Pin note">📌</button><h3>${esc(no.title || "Note")}</h3><p>${esc(no.body).replace(/\n/g, "<br>")}</p><footer><small>${shortDate(no.date || today())}</small><button class="link" data-act="note-edit" data-id="${no.id}">Edit</button></footer></article>`).join("") || `<div class="empty">${img("refrigerator-door-sticky-notes", "")}<span>Wala pang note. Lists, ideas, reminders para sa sarili.</span></div>`}</div>
     </section>
     <section class="card span12">
       <div class="cardhead"><h2>Google & Apple Calendar</h2>${premium() ? "" : `<span class="tag">${lockIcon} Premium</span>`}</div>
       <p>Each event has <b>+ Google</b> (opens Google Calendar with the event filled in) and <b>+ Apple / Outlook</b> (downloads a calendar file your phone opens). You can also move everything at once:</p>
-      <div class="row gap wrap"><button class="btn ghost" data-act="ics-all">Export all events (.ics)</button><label class="btn ghost filebtn">Import from Google (.ics)<input type="file" accept=".ics,text/calendar" data-change="ics-import" hidden></label></div>
+      <div class="row gap wrap"><button class="btn ghost" data-act="ics-all">Export all events (.ics)${lockIf(!premium())}</button>${premium() ? `<label class="btn ghost filebtn">Import from Google (.ics)<input type="file" accept=".ics,text/calendar" data-change="ics-import" hidden></label>` : `<button class="btn ghost" data-act="ics-import-lock">Import from Google (.ics)${lockIcon}</button>`}</div>
       <p class="muted small">To get your Google events into Kubo: Google Calendar on a computer → Settings → Import & export → Export, unzip, then import the .ics here.</p>
     </section>
   </div>`;
@@ -172,6 +173,7 @@ onForm("ev-save", d => {
   save(); closeModal(); sfx("ok"); refresh(); toast("Naka-save sa Sala.", "nav-calendar");
 });
 on("ev-del", el => ask("Delete this event?", "Delete", () => { S.events = S.events.filter(x => x.id !== el.dataset.id); save(); refresh(); }, true));
+on("ics-import-lock", () => upsell("Calendar import"));
 on("gcal-lock", (el, e) => { upsell("Google Calendar links"); });
 on("ev-ics", el => { if (!gate("Apple and Outlook calendar files")) return; const e = S.events.find(x => x.id === el.dataset.id); download(`${e.title.replace(/[^\w]+/g, "-")}.ics`, icsWrap(icsEvent(e)), "text/calendar"); });
 on("ics-all", () => { if (!gate("Calendar export")) return; if (!S.events.length) return toast("Wala pang events to export."); download(`kubo-2027-events.ics`, icsWrap(S.events.map(icsEvent).join("\r\n")), "text/calendar"); toast(`${S.events.length} events exported. Open the file to add them to your calendar.`); });

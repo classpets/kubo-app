@@ -25,7 +25,7 @@ function heroScene() {
       ${img("field-cut", "field", "")}
       ${img("lupa-wide", "lupa", "")}
       ${img("kubo-lot-" + stage, "kubo", `Your kubo, stage ${stage} of 8`)}
-      <div class="companion">${charImg({ fig: pose }, "comp")}</div>
+      <div class="companion">${charImg({ fig: pose, mood: true }, "comp")}</div>
       ${petImg("pet")}
     </div>
     <div class="bubble">${esc(line)}${room ? ` <button class="link" data-act="go" data-to="${room}">Tara</button>` : ""}</div>
@@ -63,7 +63,7 @@ VIEWS.home = () => {
       <ul class="tasks compact">${ts.slice(0, 6).map(t => taskRow(t)).join("") || `<li class="empty">Wala pang task today.</li>`}</ul>
     </section>
     <section class="card span4">
-      <div class="cardhead"><h2>Sala</h2><button class="btn xs" data-act="ev-new" data-d="${d}">${img("action-add", "bi")} Event</button></div>
+      <div class="cardhead"><h2>Sala</h2><button class="btn xs" data-act="ev-new" data-d="${d}">${img("action-add", "bi")} Event${lockIf(evFull(d))}</button></div>
       <ul class="evlist compact">${upcoming.map(e => `<li style="--c:${col(e.color)}"><div><b>${esc(e.title)}</b><small>${e.date === d ? "Today" : shortDate(e.date)}${e.time ? " · " + fmtTime(e.time) : ""}${e.place ? " · " + esc(e.place) : ""}</small></div></li>`).join("") || `<li class="empty">Walang paparating na lakad.</li>`}</ul>
       ${HOLIDAYS[d] ? `<p class="holtag">${img("deco-banderitas", "")} ${esc(HOLIDAYS[d])}</p>` : ""}
     </section>

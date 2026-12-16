@@ -29,7 +29,7 @@ VIEWS.kwarto = () => {
   </section>
   <div class="grid kwarto-grid">
     <section class="card span8">
-      <div class="cardhead"><h2>Habits ngayong linggo</h2><button class="btn sm" data-act="habit-new">${img("action-add", "bi")} Habit</button></div>
+      <div class="cardhead"><h2>Habits ngayong linggo</h2><button class="btn sm" data-act="habit-new">${img("action-add", "bi")} Habit${lockIf(atLimit)}</button></div>
       ${atLimit ? `<p class="muted small">${lockIcon} Free plan tracks ${C.free.habits} habits. Premium is unlimited.</p>` : ""}
       <div class="habits">
         <div class="hrow head"><span></span>${wk.map(d => `<span class="${d === t ? "today" : ""}">${day1(toDate(d).getDay())}<small>${toDate(d).getDate()}</small></span>`).join("")}<span>Streak</span></div>

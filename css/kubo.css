@@ -527,3 +527,7 @@ small.fx { display: block; color: var(--muted); font-weight: 700; font-size: .78
 .iconbtn.music.on { background: var(--gold); }
 @media (max-width: 560px) { .fxrow { grid-template-columns: 1fr 1fr; } .fxrow .btn { grid-column: 1 / -1; } .iconbtn.music { display: none; } }
 .obcard .row { flex-wrap: wrap; justify-content: center; }
+/* Premium lock badge on icon buttons, and Ako tabs that wrap instead of hiding off-screen */
+.iconbtn { position: relative; }
+.lockdot { position: absolute; right: -5px; bottom: -5px; line-height: 0; } .lockdot .lock img { width: 16px; height: 16px; }
+.tabs.inner { flex-wrap: wrap; overflow: visible; }

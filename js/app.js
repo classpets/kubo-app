@@ -30,7 +30,7 @@ function shell() {
     <a class="brand-m" href="#home">${img("logo-side", "brandimg", "Kubo")}</a>
     <div class="hello"><b>${greet()}${S.profile.name ? ", " + esc(S.profile.name) : ""}!</b><small>${niceDate(today())} · ${u(S.profile.planner)}</small></div>
     <div class="top-actions">
-      <button class="iconbtn" data-act="toggle-mode" aria-label="Switch day or night">${img(isNight() ? "deco-moon" : "deco-sun", "")}</button>
+      <button class="iconbtn" data-act="toggle-mode" aria-label="Switch day or night${premium() ? "" : " (Premium)"}">${img(isNight() ? "deco-moon" : "deco-sun", "")}${premium() ? "" : `<span class="lockdot">${lockIcon}</span>`}</button>
       <button class="iconbtn music ${musicPlaying() ? "on" : ""}" data-act="toggle-music" aria-label="Music ${S.settings.music ? "on" : "off"}"><span>${S.settings.music ? "♫" : "♪"}</span></button>
       <button class="iconbtn sound" data-act="toggle-sound" aria-label="Sound ${S.settings.sound ? "on" : "off"}"><span>${S.settings.sound ? "🔊" : "🔈"}</span></button>
       <a class="avbtn" href="#ako" aria-label="Your character">${charImg({}, "avtop", "")}</a>

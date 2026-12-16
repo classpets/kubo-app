@@ -62,7 +62,7 @@ function recolorPx(ctx, w, h, test, base, tone) {
 const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-brownout-with-candle"];
 /* Every character is drawn on a frame with the same margins, so sizes match from pose to pose */
 const FRAME = { top: .2, side: .6 };
-function charKey(o) { return [o.fig, o.face, o.hair, o.tone].join("|"); }
+function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || ""].join("|"); }
 /* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
 async function drawChar(opts, plain) {
   const key = charKey(opts) + (plain ? "|p" : "");
@@ -108,6 +108,13 @@ async function drawChar(opts, plain) {
           ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair framing the face
         }
       }
+      // 4. accessory on top, sized and placed by matching its drawing's head to this figure's head
+      const am = opts.acc && M.fig[opts.acc];
+      if (am) {
+        const ai = await loadArt("acc-" + opts.acc.replace(/^accessory-/, "")), aH = Math.max(am[3] - am[1], (am[2] - am[0]) / 0.95), s3 = headH / aH;
+        const aCx = (am[0] + am[2]) / 2, aCy = am[3] - aH / 2;
+        ctx.drawImage(ai, headCx - aCx * s3, headCy - aCy * s3, ai.width * s3, ai.height * s3);
+      }
     }
     // trim empty side margins evenly so the figure stays centred
     try {
@@ -125,6 +132,8 @@ async function drawChar(opts, plain) {
     return `img/${fig}.webp`;
   }
 }
+/* Older saves kept an accessory in place of the outfit: move it to its own slot */
+function migrateChar() { if (S.char.look && S.char.look.startsWith("accessory-")) { S.char.acc = S.char.look; S.char.look = "body"; } }
 /* Pick the face for the moment: auto expression from the person's day */
 function moodFace() {
   if (S.char.expr) return S.char.expr;
@@ -137,7 +146,9 @@ function moodFace() {
 }
 /* Placeholder <img> that fills itself in once drawn */
 function charImg(opts = {}, cls = "char", alt = "Your Kubo character") {
-  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || moodFace(), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone };
+  /* The face you chose shows everywhere. Only the dashboard companion (opts.mood) changes face with your day,
+     and only while Expression is set to Auto. */
+  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: opts.acc ?? (S.char.acc && canUse("look", S.char.acc) ? S.char.acc : "") };
   if (!canUse("look", o.fig) && !/^pose-/.test(o.fig)) o.fig = "body";
   const id = "c" + uid(), hit = charCache[charKey(o)];
   if (typeof hit === "string") return `<img id="${id}" class="${cls} ready" alt="${esc(alt)}" src="${hit}">`;
