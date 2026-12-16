@@ -24,7 +24,7 @@ window.KUBO = {
   // url: the Apps Script web app address (ends in /exec). Paste it here after deploying the script.
   // publicKey: checks licences offline. It is safe to show; only the Apps Script has the matching private key.
   license: {
-    url: "",
+    url: "https://script.google.com/macros/s/AKfycbz6KMiuwq9AdVsuW1egs0qaEpEsR0uYM-yIvDHAIh6kqEznwYrwqKcMsDKPOP6puaLv/exec",
     publicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxTAQ7kr+AJUE8ZSeVotPSkpPcxwKBAeBnRDuRWL94ldrS2DiE0iMze0PIVVAvssVyjoZDySIgvzSLFR5L4lzlOhNBy0aAuDSOJaAvqz/e8bhEPmarMPP0WsdZmwE+PrLHVdw3M9y7JD0X853Iyr6ytUaCaDAp++pGSq6S/60iBpjFIQXhFS2hP1+GzDbmxQ46vPEIkWFepljZg3d2i6+ZErHRezRnCVC+QR9gLrM60oStIOyGZds8CSjpBUEXB7AgCJg+Ebv7EwDr0UHAC0vBoNU+pTpMQtFkCOPrt//u6MtL3ayvNLg/Epi6lDle7W/NKipmbKAaDmyAAq3lrRuXwIDAQAB"
   },
 
