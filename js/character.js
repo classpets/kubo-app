@@ -61,6 +61,8 @@ function recolorPx(ctx, w, h, test, base, tone) {
 /* Poses drawn with their own face: we only recolour the skin */
 const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-brownout-with-candle"];
 /* Every character is drawn on a frame with the same margins, so sizes match from pose to pose */
+/* Climbing poses draw the head off to the left of the body: move the head over the neck (share of head width) */
+const HEAD_SHIFT = { "pose-climbing-ladder-1": .12, "pose-climbing-ladder-2": .12 };
 const FRAME = { top: .3, side: .6 }; // top room fits the tallest hair (bun, ponytail) and the crown
 function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || "", o.head ? "h" : ""].join("|"); }
 /* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
@@ -70,7 +72,7 @@ async function drawChar(opts, plain) {
   const M = window.ART_META, tone = TONES[opts.tone] || TONES[3];
   const recolor = plain ? () => {} : recolorPx;
   const fig = opts.fig === "body" || /^skin\d/.test(opts.fig) ? "skin1" : opts.fig;
-  const fm = M.fig[fig];
+  let fm = M.fig[fig];
   try {
     const fi = await loadArt(fig);
     const padTop = Math.round(fi.height * FRAME.top), padX = Math.round(fi.width * FRAME.side);
@@ -81,6 +83,13 @@ async function drawChar(opts, plain) {
     c1.drawImage(fi, 0, 0);
     if (fm && fm[6] === "g") recolor(c1, fi.width, fi.height, isGrey, [218, 206, 200], tone);
     else recolor(c1, fi.width, fi.height, isPeach, [250, 202, 162], tone);
+    if (fm && HEAD_SHIFT[fig]) {
+      const [x0, y0, x1, y1] = fm, ecx = (x0 + x1) / 2 - 5, ecy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + 13, ry = (y1 - y0) / 2 + 7, dx = Math.round((x1 - x0) * HEAD_SHIFT[fig]);
+      const head = document.createElement("canvas"); head.width = f1.width; head.height = f1.height; const hc = head.getContext("2d");
+      hc.beginPath(); hc.ellipse(ecx, ecy, rx, ry, 0, 0, Math.PI * 2); hc.clip(); hc.drawImage(f1, 0, 0);
+      c1.save(); c1.beginPath(); c1.ellipse(ecx, ecy, rx, ry, 0, 0, Math.PI * 2); c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
+      c1.drawImage(head, dx, 0); fm = [x0 + dx, y0, x1 + dx, y1, ...fm.slice(4)];
+    }
     ctx.drawImage(f1, padX, padTop);
     if (fm && opts.face && !SELF_FACE.includes(fig)) {
       // the head: interior of the head shape, ears left out. Hats cut the top, so width sets the size too.
