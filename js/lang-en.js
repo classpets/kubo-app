@@ -1,0 +1,146 @@
+/* ============================================================
+   KUBO 2027 · English word list
+   Left: what Kubo says in Taglish. Right: what English shows.
+   To fix a translation, change the right side and save.
+   ============================================================ */
+window.KUBO_EN = {
+  exact: {
+    "Wika at pera": "Language and money", "Kusina: kaldero, ingredients, ulam of the day, rest day": "Kusina: cooking pot, ingredients, dish of the day, rest day",
+    "Your pose shows on the dashboard. Kubo also changes poses by itself: cheering when the kaldero is done, resting on rest days.": "Your pose shows on the dashboard. Kubo also changes poses by itself: cheering when the cooking pot is done, resting on rest days.",
+    "Walang tubig! Tabo na lang ang natitira. Bayaran na ang tubig.": "No water! Only the tabo is left. Pay the water bill.",
+    "Offline ka na! Walang signal, walang scroll. Bayaran na ang WiFi.": "You're offline! No signal, no scrolling. Pay the WiFi.",
+    "Tok tok tok! Kumakatok na ang landlord. Bayaran na ang upa.": "Knock knock! The landlord is at the door. Pay the rent.",
+    "May bill na lampas na sa due date. Asikasuhin na natin.": "A bill is past its due date. Let's take care of it.",
+    "Wala pang gastos ngayong buwan.": "No spending yet this month.", "Okay pa": "Still okay",
+    "Gumawa ng unang alkansya sa Alkansya tab.": "Make your first savings jar in the Savings jars tab.", "Wala pang galaw ngayong buwan.": "No money activity yet this month.",
+    "Nabasag na! Enjoy mo.": "Broken open! Enjoy it.", "Puno na! 🎉": "Full! 🎉",
+    "Gumawa ng alkansya para sa pangarap mo: emergency fund, bakasyon, tuition.": "Make a savings jar for your dream: emergency fund, vacation, tuition.",
+    "Add your bills (kuryente, tubig, upa, wifi) and Kubo will remind you.": "Add your bills (electricity, water, rent, wifi) and Kubo will remind you.",
+    "Walang overdue! Ang galing mo.": "Nothing overdue! You're doing great.", "Bayad na!": "Paid!",
+    "Walang utang na naka-list. Kung meron, ilista para makita ang progress.": "No debts listed. If you have one, list it to see your progress.",
+    "Wala pang padala na naka-log.": "No padala logged yet.", "Naipadala na! 📦✈️": "Sent! 📦✈️", "Sealed na, ready to ship": "Sealed, ready to ship", "Ipadala na!": "Send it!",
+    "Sweldo setup saved.": "Salary setup saved.", "Basag na ang alkansya! Deserve mo 'to.": "Savings jar broken open! You deserve this.",
+    "Naipadala na ang box! Sana makarating nang buo.": "Box sent! Hope it arrives in one piece.", "Walang lakad. Free day!": "No plans. Free day!",
+    "Wala pang note. Lists, ideas, reminders para sa sarili.": "No notes yet. Lists, ideas, reminders for yourself.", "Araw ng Kagitingan": "Day of Valor",
+    "Serve your first ulam": "Serve your first dish", "Ang Kubo Ko": "My Kubo",
+    "Warm-up muna! Your kubo starts on January 1, 2027. Check in now to build the habit.": "Warm-up first! Your kubo starts on January 1, 2027. Check in now to build the habit.",
+    // menu, top bar, general
+    "Bahay": "Home", "Ako": "Me", "Tara": "Let's go", "Lahat": "All", "Libre": "Free", "Wala": "None", "Sunod": "Next", "Bumalik": "Back",
+    "Ngayong araw": "Today", "Tubig": "Water", "Itsura": "Look", "Tunog": "Sound", "Burahin": "Erase", "Plan mo": "Your plan",
+    "Paalala (notifications)": "Reminders (notifications)", "Backup at lipat-bahay": "Backup and moving devices", "I-install ang Kubo": "Install Kubo",
+    "Paano bumili": "How to buy", "Premium yan!": "That's Premium!", "Salamat sa suporta! Everything is unlocked until 31 Dec 2027.": "Thank you for your support! Everything is unlocked until 31 Dec 2027.",
+    "You're on Premium. Salamat!": "You're on Premium. Thank you!", "Settings → Plan mo": "Settings → Your plan", "Libre vs Premium": "Free vs Premium",
+    "Araw": "Day", "Gabi": "Night", "Umaga": "Morning", "Sample data": "Sample data",
+    "Kahit malayo, may binubuo.": "Even far from home, you're building something.",
+    // onboarding
+    "Welcome sa Kubo 2027": "Welcome to Kubo 2027", "Simulan natin": "Let's start", "Ano'ng pangalan mo?": "What's your name?",
+    "Pera mo, paano binibilang?": "How do you count your money?", "Ito ka sa Kubo": "This is you in Kubo",
+    "Sweldo days (you can change these later)": "Paydays (you can change these later)",
+    "Every day you check in, a piece of your kubo gets built. Tasks cook in the Kusina, plans live in the Sala, rest happens in the Kwarto, and your ipon stays safe in the Baul.": "Every day you check in, a piece of your kubo gets built. Tasks cook in the Kusina (kitchen), plans live in the Sala (living room), rest happens in the Kwarto (bedroom), and your savings stay safe in the Baul (chest).",
+    "You can change hair, clothes, pets and more anytime in Ako.": "You can change hair, clothes, pets and more anytime in Me.",
+    // dashboard
+    "Kumusta ka today?": "How are you today?", "Kumusta ka today? Tap to check in:": "How are you today? Tap to check in:", "Natira this month": "Left this month",
+    "Kita": "Income", "Gastos": "Spent", "Natira": "Left", "Bayarin": "Bills", "Next sweldo:": "Next payday:",
+    "Wala pang task today.": "No tasks yet today.", "Walang paparating na lakad.": "Nothing coming up.", "Add a habit in the Kwarto.": "Add a habit in the Kwarto.",
+    "Add your kuryente, tubig, upa at wifi in the Baul.": "Add your electricity, water, rent and wifi bills in the Baul.",
+    "Rest day ngayon. Hinga muna, okay lang magpahinga.": "Rest day today. Breathe, it's okay to rest.",
+    "Sweldo day! Hulugan na natin ang alkansya bago ang lahat.": "Payday! Let's fill the savings jar before anything else.",
+    "Ano'ng plano natin today? Maglagay tayo ng task sa Kusina.": "What's the plan today? Let's add a task in the Kusina.",
+    // kusina
+    "Today's to-do. Bawat tapos na task, may sangkap sa kaldero.": "Today's to-do. Every finished task adds an ingredient to the pot.",
+    "Ano'ng lulutuin today? (add a task)": "What's cooking today? (add a task)", "Ulam ng araw": "Dish of the day",
+    "Ihahain kapag tapos na lahat ng task.": "Served when every task is done.", "Naihain na! Masarap ang araw mo.": "Served! What a tasty day.", "Add tasks to start cooking.": "Add tasks to start cooking.",
+    "Bilao ng sangkap": "Ingredient tray", "Pahinga muna today": "Rest today", "Back to work mode": "Back to work mode",
+    "Wala pang task. Add one above, kahit maliit lang.": "No tasks yet. Add one above, even a small one.",
+    "Rest day ngayon.": "Rest day today.", "Walang pressure. Your streak is safe and your kubo still grows. Pahinga ka muna.": "No pressure. Your streak is safe and your kubo still grows. Take a rest.",
+    "Sarado pa ang kaldero": "The pot is still closed", "Nag-iinit na": "Heating up", "Kumukulo na!": "Boiling!", "Luto na! Kain na tayo": "Cooked! Let's eat", "Walang laman pa": "Still empty",
+    "Trabaho": "Work", "Pamilya": "Family", "Sarili": "Self", "Iba pa": "Other",
+    "Rest day. Pahinga ka muna, deserve mo yan.": "Rest day. Take a break, you deserve it.", "Moved to today": "Moved to today",
+    // sala
+    "Calendar, lakad at notes ng buong bahay.": "Calendar, plans and notes for the whole house.", "Bagong lakad": "New event", "Bagong note": "New note",
+    "Notes sa ref": "Fridge notes", "Naka-save sa Sala.": "Saved in the Sala.", "Wala pang events to export.": "No events to export yet.",
+    // kwarto
+    "Habits, pahinga at pag-aalaga sa sarili.": "Habits, rest and taking care of yourself.", "Habits ngayong linggo": "Habits this week", "Bagong habit": "New habit",
+    "+1 baso": "+1 glass", "Masaya": "Happy", "Kalmado": "Calm", "Malungkot": "Sad",
+    "Hydrated! Kumpleto ang tubig today.": "Hydrated! Water goal done today.",
+    "Wala pang habit. Start with one small thing, like “Lakad 10 min”.": "No habits yet. Start with one small thing, like “Walk 10 min”.",
+    "Build gentle routines for umaga and gabi, tick them off each day.": "Build gentle morning and night routines, tick them off each day.",
+    // hagdan
+    "Mga kuwarto": "The rooms", "Mga badge": "Badges", "Rewards na pwedeng i-unlock": "Rewards you can unlock", "Nakuha mo na!": "You got it!", "Tasks tapos": "Tasks done", "Naipon": "Saved",
+    "Tasks, kaldero, ulam ng araw": "Tasks, cooking pot, dish of the day", "Habits, tubig, self-care": "Habits, water, self-care", "Pera, ipon, utang, padala": "Money, savings, debt, padala",
+    "Unang araw": "First day", "Pitong gabi": "Seven nights", "Unang ipon": "First savings", "Luto na!": "Cooked!", "Buo ang buwan": "Full month", "Bayad lahat": "All paid", "Buo ang kubo": "Kubo complete",
+    "Kulot na buhok": "Curly hair", "Aso (dog)": "Dog", "Manok (rooster)": "Rooster", "Kalabaw": "Carabao", "Korona": "Crown", "Alkansya buddy": "Piggy bank buddy",
+    "Earned! Wear it in Ako": "Earned! Wear it in Me",
+    // baul
+    "Pera, ipon, utang at padala. Ligtas sa baul.": "Money, savings, debt and padala. Safe in the chest.",
+    "Buod": "Summary", "Kita at gastos": "Income and spending", "Sweldo": "Salary", "Alkansya": "Savings jars", "Utang": "Debts", "Padala": "Padala", "Ulat": "Report",
+    "Saan napunta ang pera": "Where the money went", "Ipon (lahat ng jars)": "Savings (all jars)", "Utang na natitira": "Debt left", "Mga alkansya": "Savings jars",
+    "Bagong alkansya": "New savings jar", "Bagong bill": "New bill", "Bagong utang": "New debt", "Bagong balikbayan box": "New balikbayan box",
+    "Bayad na": "Paid", "Bayad na ✓": "Paid ✓", "Bayaran na": "Pay now", "Lampas na sa due!": "Past due!", "Malapit na ang due": "Due soon",
+    "Bayad na lahat. Wala ka nang utang dito!": "All paid. No more debt here!", "Galaw ng pera": "Money activity", "Hatian ng sweldo (%)": "Salary split (%)",
+    "Pag dumating ang sweldo": "When payday comes", "Sweldo na! Record it": "Payday! Record it", "Sweldo per payday": "Salary per payday", "Sweldo setup": "Salary setup", "Sweldo day": "Payday",
+    "Pangangailangan": "Needs", "Gusto lang": "Wants", "Ipon": "Savings", "Ulat ng buwan": "Monthly report", "Utang tracker": "Debt tracker", "Padala log": "Padala log", "Padala this month": "Padala this month", "Padala day": "Padala day",
+    "Para kay": "For", "Para saan?": "What for?", "Kanino": "To whom", "Hulog": "Payment", "Ipadala": "Send", "Nag-iimpake pa": "Still packing",
+    "Kuryente": "Electricity", "Upa": "Rent", "Pagkain": "Food", "Pamasahe": "Fare", "Kalusugan": "Health", "Regalo": "Gifts", "Raket / sideline": "Side gig", "Magdagdag": "Add",
+    "Brownout alert! Nagdilim ang kubo. Bayaran na ang kuryente bago maputulan.": "Brownout alert! The kubo went dark. Pay the electricity before it gets cut.",
+    "Track utang, payments and your debt-free date.": "Track debts, payments and your debt-free date.",
+    "See where your sweldo went, compare months, and download everything as a spreadsheet.": "See where your salary went, compare months, and download everything as a spreadsheet.",
+    "Brownout, walang tubig, kumakatok na landlord: animated scenes that make you laugh, then pay.": "Brownout, no water, the landlord knocking: animated scenes that make you laugh, then pay.",
+    "Utang tracker with Bayad na! stamp and debt-free date": "Debt tracker with a Paid! stamp and debt-free date",
+    "Baul: kita, gastos, sweldo split": "Baul: income, spending, salary split",
+    // ako
+    "Kulay ng balat": "Skin tone", "Buhok": "Hair", "Mukha": "Face", "Damit": "Clothes", "Alaga": "Pet",
+    "Kahit sino": "Anyone", "Batang lalaki": "Boy", "Batang babae": "Girl", "Kalbo": "Bald", "Gulo-gulo": "Messy", "Semi-kal": "Buzz cut", "Mahaba": "Long", "Kulot": "Curly",
+    "Pekas": "Freckles", "Nunal": "Beauty mark", "Bilog na salamin": "Round glasses", "Square na salamin": "Square glasses", "Ngiting pikit": "Closed-eye smile",
+    "Tawa": "Laughing", "Tulog": "Sleeping", "Pusa": "Cat", "Aso": "Dog", "Manok": "Rooster",
+    "Nakatayo": "Standing", "Kaway": "Waving", "Talon": "Jump", "Bilang ng barya": "Counting coins", "Buhat ng kahon": "Carrying a box", "Kape break": "Coffee break", "Idlip sa duyan": "Hammock nap", "Akyat hagdan": "Climbing",
+    "Pambahay": "Home clothes", "Lakad": "Going out", "Estudyante": "Student", "Tindera": "Vendor", "Kayumangging-puti": "Fair", "Kayumanggi": "Brown",
+    // settings & themes
+    "Leaf green and bamboo": "Leaf green and bamboo", "Dagat": "Sea", "Mangga": "Mango", "Asul": "Blue", "Pula": "Red", "Dahon": "Leaf",
+    "Hindi tama ang key. Check the letters and dashes, then try again.": "That key isn't right. Check the letters and dashes, then try again.",
+    "Puno na ang storage. Please download a backup in Settings.": "Storage is full. Please download a backup in Settings.",
+    "Restored! Welcome back sa Kubo mo.": "Restored! Welcome back to your Kubo.", "Sample data cleared. Simulan na natin!": "Sample data cleared. Let's begin!",
+    "Inom ng tubig": "Drink some water", "Hulugan na ang alkansya bago gumastos.": "Fill your savings jar before spending.", "Sweldo day!": "Payday!",
+    // kubo parts
+    "Lupa": "Land", "Kawayan": "Bamboo", "Sahig": "Floor", "Sawali": "Woven walls", "Bintana": "Window", "Pinto": "Door", "Bubong nipa": "Nipa roof", "Hagdan ": "Ladder", "Gulayan": "Garden", "Bakod": "Fence", "Ilaw": "Light", "Parol": "Lantern",
+    // default self-care and routine items (shown until you edit them)
+    "Uminom ng gamot o vitamins": "Take medicine or vitamins", "Mag-stretch ng 5 minuto": "Stretch for 5 minutes", "Maglakad ng 10 minuto": "Walk for 10 minutes",
+    "Tumawag o mag-message sa pamilya": "Call or message family", "Skincare o ligo": "Skincare or shower", "Matulog bago mag-11": "Sleep before 11",
+    "Magdasal o mag-isip ng 1 pasasalamat": "Pray or think of 1 thing you're grateful for", "Ayusin ang higaan": "Make the bed", "Almusal": "Breakfast",
+    "Ihanda ang damit bukas": "Lay out tomorrow's clothes", "Isulat ang 3 nagawa ngayon": "Write 3 things you did today", "Ibaba ang phone 30 min bago matulog": "Put the phone down 30 min before bed"
+  },
+  // Sentences with names or numbers in them
+  patterns: [
+    [/^Magandang (umaga|hapon|gabi)(, (.+))?!$/, (m, a, b, n) => `Good ${{ umaga: "morning", hapon: "afternoon", gabi: "evening" }[a]}${n ? ", " + n : ""}!`],
+    [/^Magandang (umaga|hapon|gabi), (.+)! Check in na para may bagong piraso ang kubo natin\.$/, (m, a, n) => `Good ${{ umaga: "morning", hapon: "afternoon", gabi: "evening" }[a]}, ${n}! Check in so our kubo gets a new piece.`],
+    [/^Uy (.+), overdue na ang (.+)! Bayaran na natin\?$/, "Hey $1, $2 is overdue! Shall we pay it?"],
+    [/^Uy (.+), (\d+) bills ang overdue! Bayaran na natin\?$/, "Hey $1, $2 bills are overdue! Shall we pay them?"],
+    [/^Luto na ang (.+)! Lahat ng task, tapos\. Proud ako sa'yo\.$/, "$1 is cooked! Every task is done. I'm proud of you."],
+    [/^Luto na ang (.+)! Lahat ng task, tapos\.$/, "$1 is cooked! Every task is done."],
+    [/^(\d+) task pa sa kaldero\. Kaya natin 'to!$/, "$1 more task(s) in the pot. We can do this!"],
+    [/^\+1 (.+) sa kaldero$/, "+1 $1 in the pot"],
+    [/^(\d+) of (\d+) luto na$/, "$1 of $2 cooked"],
+    [/^(\d+) araw$/, "$1 days"], [/^(\d+) buwan$/, "$1 months"], [/^(\d+) sweldo$/, "$1 paydays"],
+    [/^(\d+) of (\d+) baso$/, "$1 of $2 glasses"], [/^(\d+)\/(\d+) baso ng tubig$/, "$1/$2 glasses of water"],
+    [/^(.+) · Buo na!$/, "$1 · Complete!"], [/^12 baitang ng (\d+)$/, "12 rungs of $1"],
+    [/^Ang progress mo, baitang por baitang\. (\d+) of 12 months built\.$/, "Your progress, one rung at a time. $1 of 12 months built."],
+    [/^Baul ngayong (.+)$/, "Baul in $1"],
+    [/^Tira-tira \((\d+) unfinished from before(.*)\)$/, "Leftovers ($1 unfinished from before$2)"],
+    [/^Kita (\S+)$/, "Income $1"], [/^Gastos (\S+)$/, "Spent $1"], [/^Natira (\S+)$/, "Left $1"],
+    [/^Buo na ang (.+) ngayong (.+)! Nadagdag sa kubo mo\.$/, "$1 is complete for $2! Added to your kubo."],
+    [/^\+(.+) kita$/, "+$1 income"], [/^−(.+) gastos$/, "−$1 spent"],
+    [/^Sweldo recorded: (.+)\. Hulugan mo na ang alkansya!$/, "Salary recorded: $1. Fill your savings jar!"],
+    [/^Puno na ang (.+)! 🎉$/, "$1 is full! 🎉"], [/^Bayad na ang (.+)! Isang utang na lang ang bawas\.$/, "$1 is paid off! One less debt."],
+    [/^Naipadala kay (.+): (.+)\. Ingat sa biyahe, sulat!$/, "Sent to $1: $2. Safe travels, little letter!"],
+    [/^Padala kay (.+)$/, "Padala to $1"],
+    [/^Bagong badge: (.+)!$/, "New badge: $1!"], [/^Bagong reward: (.+)! Find it in Ako\.$/, "New reward: $1! Find it in Me."]
+  ],
+  // Single words swapped anywhere (dates, categories)
+  words: {
+    "Linggo": "Sunday", "Lunes": "Monday", "Martes": "Tuesday", "Miyerkules": "Wednesday", "Huwebes": "Thursday", "Biyernes": "Friday", "Sabado": "Saturday",
+    "Lin": "Sun", "Lun": "Mon", "Miy": "Wed", "Huw": "Thu", "Biy": "Fri", "Sab": "Sat",
+    "Enero": "January", "Pebrero": "February", "Marso": "March", "Abril": "April", "Mayo": "May", "Hunyo": "June", "Hulyo": "July", "Agosto": "August", "Setyembre": "September", "Oktubre": "October", "Nobyembre": "November", "Disyembre": "December",
+    "Trabaho": "Work", "Pamilya": "Family", "Sarili": "Self", "Bahay": "Home", "Pagkain": "Food", "Pamasahe": "Fare", "Kalusugan": "Health", "Upa": "Rent", "Kuryente": "Electricity",
+    "nakuha:": "got:", "Lupa": "Land", "Kawayan": "Bamboo posts", "Sahig": "Floor", "Sawali": "Woven walls", "Bintana": "Window", "Pinto": "Door", "Bubong nipa": "Nipa roof", "Gulayan": "Garden", "Bakod": "Fence", "Ilaw": "Light", "araw": "days", "baso": "glasses", "sweldo": "payday", "Sweldo": "Payday"
+  }
+};

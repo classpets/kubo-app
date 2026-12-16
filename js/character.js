@@ -1,0 +1,152 @@
+/* ============================================================
+   KUBO 2027 · the character
+   Builds the companion from Kaye's art in the browser:
+   the outfit or pose, recoloured to the chosen skin tone,
+   then the face, then the hair on top.
+   ============================================================ */
+const TONES = [[246, 198, 162], [228, 168, 114], [228, 162, 108], [222, 156, 84], [210, 138, 66], [192, 120, 66], [160, 96, 56]];
+const TONE_NAMES = ["Kayumangging-puti", "Light", "Light medium", "Kayumanggi", "Tan", "Morena", "Deep"];
+const LOOKS = [
+  ["body", "Pambahay"], ["outfit-teen-casual", "Teen casual"], ["outfit-office-worker", "Office"], ["outfit-casual-shoulder-bag", "Lakad"],
+  ["outfit-student-uniform", "Estudyante"], ["outfit-nurse", "Nurse"], ["outfit-call-center-agent", "Call center"], ["outfit-seafarer", "Seafarer"],
+  ["outfit-chef", "Chef"], ["outfit-construction-worker", "Construction"], ["outfit-housekeeper", "Housekeeper"], ["outfit-vendor-apron", "Tindera"],
+  ["outfit-barong-tagalog", "Barong"], ["outfit-filipiniana", "Filipiniana"],
+  ["accessory-salakot-hat", "Salakot"], ["accessory-sampaguita-garland", "Sampaguita"], ["accessory-bayong-bag", "Bayong"], ["accessory-piggy-bank", "Alkansya buddy"], ["accessory-parol-lantern", "Parol"], ["accessory-crown", "Korona"]
+];
+const HAIRS = [["none", "Kalbo"], ["hair-short-tousled", "Gulo-gulo"], ["hair-bob", "Bob"], ["hair-ponytail", "Ponytail"], ["hair-buzz-cut", "Semi-kal"], ["hair-short-side-swept", "Side swept"], ["hair-bun", "Bun"], ["hair-long-straight", "Mahaba"], ["hair-long-wavy", "Wavy"], ["hair-curly", "Kulot"], ["hijab", "Hijab"]];
+const FACES = [["face-happy", "Masaya"], ["face-lashes", "Lashes"], ["face-freckles", "Pekas"], ["face-beauty-mark", "Nunal"], ["face-round-glasses", "Bilog na salamin"], ["face-square-glasses", "Square na salamin"], ["face-smiling-eyes-closed", "Ngiting pikit"]];
+const EXPRESSIONS = [["", "Auto (follows your day)"], ["face-happy", "Masaya"], ["ex-excited", "Excited"], ["ex-laughing", "Tawa"], ["ex-starry-eyed", "Starry"], ["face-calm", "Kalmado"], ["ex-stressed", "Stressed"], ["ex-sad-teary", "Malungkot"], ["ex-sleeping", "Tulog"]];
+const PETS = [["none", "Wala"], ["cat", "Pusa"], ["dog", "Aso"], ["carabao", "Kalabaw"], ["rooster", "Manok"], ["tarsier", "Tarsier"]];
+const POSES = [["pose-standing", "Nakatayo"], ["pose-waving", "Kaway"], ["pose-jumping-cheer", "Talon"], ["pose-counting-coins", "Bilang ng barya"], ["pose-carrying-box", "Buhat ng kahon"], ["pose-resting-with-tea", "Kape break"], ["pose-napping-in-hammock", "Idlip sa duyan"], ["pose-climbing-ladder-1", "Akyat hagdan"]];
+const PRESETS = [
+  ["neutral", "Kahit sino", { hair: "hair-short-tousled", look: "body", face: "face-happy" }],
+  ["boy", "Batang lalaki", { hair: "hair-short-side-swept", look: "outfit-teen-casual", face: "face-happy" }],
+  ["girl", "Batang babae", { hair: "hair-long-straight", look: "outfit-teen-casual", face: "face-lashes" }]
+];
+const HATS = ["accessory-salakot-hat", "outfit-chef", "outfit-seafarer", "outfit-construction-worker"];
+
+/* Who can wear what: free list in config, earned rewards marked free, or Premium */
+function rewardFor(kind, item) { return REWARDS.find(r => r.kind === kind && r.item === item); }
+function canUse(kind, item) {
+  if (item === "none" || item === "") return true;
+  if (premium()) { const r = rewardFor(kind, item); return !r || earned(r); }
+  const F = C.free;
+  const list = { hair: F.hair, look: F.outfits, pet: F.pets, face: F.faces, pose: F.poses || [] }[kind] || [];
+  if (list.includes(item)) return true;
+  const r = rewardFor(kind, item); return !!(r && r.free && earned(r));
+}
+function lockReason(kind, item) {
+  const r = rewardFor(kind, item);
+  if (r && !earned(r)) return `Reward: ${r.how}` + (r.free ? "" : " · Premium");
+  return "Premium";
+}
+
+/* ---------- image compositing ---------- */
+const imgCache = {}, charCache = {};
+function loadArt(n) {
+  if (!imgCache[n]) imgCache[n] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `img/${n}.webp`; });
+  return imgCache[n];
+}
+const isGrey = (r, g, b, a) => a > 0 && Math.max(r, g, b) - Math.min(r, g, b) <= 30 && (r + g + b) / 3 > 150 && (r + g + b) / 3 < 235;
+const isPeach = (r, g, b, a) => a > 0 && r > 215 && g > 150 && g < 220 && b > 100 && b < 185 && r - b > 55;
+function recolorPx(ctx, w, h, test, base, tone) {
+  const d = ctx.getImageData(0, 0, w, h), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (test(p[i], p[i + 1], p[i + 2], p[i + 3])) {
+      p[i] = Math.min(255, tone[0] * p[i] / base[0]); p[i + 1] = Math.min(255, tone[1] * p[i + 1] / base[1]); p[i + 2] = Math.min(255, tone[2] * p[i + 2] / base[2]);
+    }
+  }
+  ctx.putImageData(d, 0, 0);
+}
+/* Poses drawn with their own face: we only recolour the skin */
+const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-brownout-with-candle"];
+/* Every character is drawn on a frame with the same margins, so sizes match from pose to pose */
+const FRAME = { top: .2, side: .6 };
+function charKey(o) { return [o.fig, o.face, o.hair, o.tone].join("|"); }
+/* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
+async function drawChar(opts, plain) {
+  const key = charKey(opts) + (plain ? "|p" : "");
+  if (charCache[key]) return charCache[key];
+  const M = window.ART_META, tone = TONES[opts.tone] || TONES[3];
+  const recolor = plain ? () => {} : recolorPx;
+  const fig = opts.fig === "body" || /^skin\d/.test(opts.fig) ? "skin1" : opts.fig;
+  const fm = M.fig[fig];
+  try {
+    const fi = await loadArt(fig);
+    const padTop = Math.round(fi.height * FRAME.top), padX = Math.round(fi.width * FRAME.side);
+    let cv = document.createElement("canvas"); cv.width = fi.width + padX * 2; cv.height = fi.height + padTop;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    // 1. figure, recoloured to the chosen skin tone
+    const f1 = document.createElement("canvas"); f1.width = fi.width; f1.height = fi.height; const c1 = f1.getContext("2d", { willReadFrequently: true });
+    c1.drawImage(fi, 0, 0);
+    if (fm && fm[6] === "g") recolor(c1, fi.width, fi.height, isGrey, [218, 206, 200], tone);
+    else recolor(c1, fi.width, fi.height, isPeach, [250, 202, 162], tone);
+    ctx.drawImage(f1, padX, padTop);
+    if (fm && opts.face && !SELF_FACE.includes(fig)) {
+      // the head: interior of the head shape, ears left out. Hats cut the top, so width sets the size too.
+      const [hx0, hy0, hx1, hy1] = fm;
+      const headH = Math.max(hy1 - hy0, (hx1 - hx0) / 0.95), headCx = padX + (hx0 + hx1) / 2, headCy = padTop + hy1 - headH / 2;
+      // 2. face: its round shape is fitted to the head
+      const fc = await loadArt(opts.face), fmeta = M.face[opts.face] || [0, 0, fc.width, fc.height];
+      const [bx0, by0, bx1, by1] = fmeta, s = headH / (by1 - by0);
+      const f2 = document.createElement("canvas"); f2.width = fc.width; f2.height = fc.height; const c2 = f2.getContext("2d", { willReadFrequently: true });
+      c2.drawImage(fc, 0, 0); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone);
+      ctx.drawImage(f2, headCx - (bx0 + bx1) / 2 * s, headCy - (by0 + by1) / 2 * s, fc.width * s, fc.height * s);
+      // 3. hair: the face opening matches the face width and sits on the chin line.
+      //    Long hair goes behind the body; only the part around the head is drawn in front of the face.
+      if (opts.hair && opts.hair !== "none" && !HATS.includes(fig)) {
+        const hm = M.hair[opts.hair];
+        if (hm) {
+          const hi = await loadArt(opts.hair), s2 = headH / (hm[2] - hm[0]), chin = headCy + headH / 2;
+          const hx = headCx - (hm[0] + hm[2]) / 2 * s2, hy = chin - hm[3] * s2, hw = hi.width * s2, hh = hi.height * s2;
+          const top = document.createElement("canvas"); top.width = cv.width; top.height = cv.height; const tc = top.getContext("2d");
+          tc.drawImage(cv, 0, 0); // figure + face so far
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(hi, hx, hy, hw, hh); // hair behind
+          ctx.drawImage(top, 0, 0); // body and face over it
+          ctx.save(); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .08, headH * .64, headH * .66, 0, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair framing the face
+        }
+      }
+    }
+    // trim empty side margins evenly so the figure stays centred
+    try {
+      const d = ctx.getImageData(0, 0, cv.width, cv.height).data, w = cv.width; let minX = w, maxX = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 8) { const x = (i >> 2) % w; if (x < minX) minX = x; if (x > maxX) maxX = x; }
+      const c = w / 2, half = Math.ceil(Math.max(c - minX, maxX - c)) + 4;
+      if (half < c) { const t = document.createElement("canvas"); t.width = half * 2; t.height = cv.height; t.getContext("2d").drawImage(cv, c - half, 0, half * 2, cv.height, 0, 0, half * 2, cv.height); cv = t; }
+    } catch (e) { }
+    let url;
+    try { url = cv.toDataURL("image/png"); } catch (e) { url = cv; }
+    charCache[key] = url; return url;
+  } catch (e) {
+    // Some sandboxed previews block reading pixels. Draw again without recolouring and hand back the canvas itself.
+    if (!plain && e && e.name === "SecurityError") return drawChar(opts, true);
+    return `img/${fig}.webp`;
+  }
+}
+/* Pick the face for the moment: auto expression from the person's day */
+function moodFace() {
+  if (S.char.expr) return S.char.expr;
+  const d = today(), todays = S.tasks.filter(t => t.date === d);
+  if (S.restDays[d]) return "face-calm";
+  if (typeof billsOverdue === "function" && billsOverdue().length) return "ex-stressed";
+  if (todays.length && todays.every(t => t.done)) return "ex-starry-eyed";
+  if (S.checkins[d]) return S.char.face || "face-happy";
+  return S.char.face || "face-happy";
+}
+/* Placeholder <img> that fills itself in once drawn */
+function charImg(opts = {}, cls = "char", alt = "Your Kubo character") {
+  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || moodFace(), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone };
+  if (!canUse("look", o.fig) && !/^pose-/.test(o.fig)) o.fig = "body";
+  const id = "c" + uid(), hit = charCache[charKey(o)];
+  if (typeof hit === "string") return `<img id="${id}" class="${cls} ready" alt="${esc(alt)}" src="${hit}">`;
+  drawChar(o).then(url => {
+    const el = document.getElementById(id); if (!el) return;
+    if (typeof url === "string") { el.src = url; el.classList.add("ready"); return; }
+    const c = document.createElement("canvas"); c.width = url.width; c.height = url.height; c.getContext("2d").drawImage(url, 0, 0);
+    c.id = id; c.className = el.className + " ready"; c.setAttribute("role", "img"); c.setAttribute("aria-label", el.alt); el.replaceWith(c);
+  });
+  return `<img id="${id}" class="${cls}" alt="${esc(alt)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">`;
+}
+const petImg = (cls = "pet", happy = true) => S.char.pet && S.char.pet !== "none" && canUse("pet", S.char.pet) ? img(`${S.char.pet}-${happy ? "happy" : "normal"}`, cls, "Your pet") : "";
