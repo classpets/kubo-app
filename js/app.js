@@ -139,11 +139,12 @@ loadState();
 if (params.has("demo") && !S.demo && !S.profile.onboarded) loadDemo();
 /* Test switches for screenshots, only on your own laptop (localhost) */
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-if (LOCAL && params.has("premium")) S.plan.tier = "pro";
+if (LOCAL && params.has("premium")) { S.plan.tier = "pro"; planTest = true; }
 if (LOCAL && params.has("free")) S.plan.tier = "free";
 if (LOCAL && params.get("mode")) S.settings.mode = params.get("mode");
 route = (location.hash.slice(1) && VIEWS[location.hash.slice(1)]) ? location.hash.slice(1) : "home";
 render();
+verifyPlan();
 document.documentElement.lang = S.settings.lang === "en" ? "en" : "fil";
 // Browsers only allow sound after your first tap, so music waits for it
 if (S.settings.music && !params.has("quiet")) addEventListener("pointerdown", () => musicStart(), { once: true });

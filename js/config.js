@@ -20,11 +20,12 @@ window.KUBO = {
     plus: { name: "Premium Plus", price: "₱299", abroad: "US$6" }
   },
 
-  // License keys. Keep these salts secret and identical to keygen.html.
-  // Premium key: KUBO-AB12-CD34-XXXX   Premium Plus key: KPLUS-AB12-CD34-XXXX
-  keys: {
-    pro:  { prefix: "KUBO",  salt: "kubo-pro-002a7585be42d597" },
-    plus: { prefix: "KPLUS", salt: "kubo-plus-e7533566ff3a5624" }
+  // Premium keys live in Kaye's Google Sheet (KUBO-XXXX-XXXX-XXXX or KPLUS-XXXX-XXXX-XXXX).
+  // url: the Apps Script web app address (ends in /exec). Paste it here after deploying the script.
+  // publicKey: checks licences offline. It is safe to show; only the Apps Script has the matching private key.
+  license: {
+    url: "",
+    publicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxTAQ7kr+AJUE8ZSeVotPSkpPcxwKBAeBnRDuRWL94ldrS2DiE0iMze0PIVVAvssVyjoZDySIgvzSLFR5L4lzlOhNBy0aAuDSOJaAvqz/e8bhEPmarMPP0WsdZmwE+PrLHVdw3M9y7JD0X853Iyr6ytUaCaDAp++pGSq6S/60iBpjFIQXhFS2hP1+GzDbmxQ46vPEIkWFepljZg3d2i6+ZErHRezRnCVC+QR9gLrM60oStIOyGZds8CSjpBUEXB7AgCJg+Ebv7EwDr0UHAC0vBoNU+pTpMQtFkCOPrt//u6MtL3ayvNLg/Epi6lDle7W/NKipmbKAaDmyAAq3lrRuXwIDAQAB"
   },
 
   // ---- What the FREE version gets. Premium is unlimited. ----

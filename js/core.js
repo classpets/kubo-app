@@ -86,19 +86,55 @@ addEventListener("pagehide", saveNow);
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 
 /* ---------- Free vs Premium ---------- */
-function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
-function keyTier(k) {
-  const m = String(k).trim().toUpperCase().match(/^([A-Z]+)-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
-  if (!m) return null;
-  for (const t of ["plus", "pro"]) {
-    const K = C.keys[t];
-    if (m[1] === K.prefix && hash(K.salt + m[2] + m[3]).padStart(4, "0").slice(-4) === m[4]) return t;
-  }
-  return null;
-}
 const RANK = { free: 0, pro: 1, plus: 2 };
-/* Premium only counts with a real key, so an edited backup or browser storage can't switch it on */
-function checkPlan() { if (!S.plan || S.plan.tier === "free") return; const t = keyTier(S.plan.key || ""); S.plan = t ? { tier: t, key: S.plan.key } : { tier: "free", key: "" }; }
+/* ---------- Premium keys ----------
+   Keys live in Kaye's Google Sheet. Activating sends the key once to the Kubo key checker (a Google Apps Script),
+   which answers with a licence signed by a private key that only the script has. Every time Kubo opens it checks
+   that signature with the public key in config.js, offline. Nobody can make a working licence without the private key,
+   so an edited backup or browser storage can't switch Premium on. */
+const KEY_RE = /^(KUBO|KPLUS)-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const b64u = s => { s = String(s).replace(/=+$/, "").replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(s + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0)); };
+let pubKeyP = null, planTest = false;
+const pubKey = () => pubKeyP = pubKeyP || crypto.subtle.importKey("spki", b64u(C.license.publicKey), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+async function verifyLicence(tok) {
+  try {
+    const [p, sig] = String(tok || "").split("."); if (!p || !sig) return null;
+    if (!await crypto.subtle.verify("RSASSA-PKCS1-v1_5", await pubKey(), b64u(sig), new TextEncoder().encode(p))) return null;
+    const d = JSON.parse(new TextDecoder().decode(b64u(p)));
+    return d && d.app === "kubo" && +d.y === C.year && (d.t === "pro" || d.t === "plus") ? d : null;
+  } catch (e) { return null; }
+}
+function deviceId() { let id = ""; try { id = localStorage.getItem("kubo-device") || ""; if (!id) { id = uid() + uid(); localStorage.setItem("kubo-device", id); } } catch (e) { id = "nostore"; } return id; }
+/* Quick check while the page loads: Premium needs a key and a licence. The signature check follows right after. */
+function checkPlan() { if (!S.plan || S.plan.tier === "free") return; if (!(S.plan.token && KEY_RE.test(S.plan.key || ""))) S.plan = { tier: "free", key: "" }; }
+async function verifyPlan() {
+  if (planTest || !S.plan || S.plan.tier === "free") return;
+  const d = await verifyLicence(S.plan.token);
+  if (d && d.k === S.plan.key && d.t === S.plan.tier) return recheckPlan();
+  S.plan = { tier: "free", key: "" }; saveNow(); render();
+}
+/* Once a week, when online, ask the Sheet if the key is still good (Kaye can mark a key "revoked"). No internet: nothing changes. */
+async function recheckPlan() {
+  if (!C.license.url || !navigator.onLine || (S.plan.checked && Date.now() - S.plan.checked < 7 * 864e5)) return;
+  try {
+    const r = await (await fetch(`${C.license.url}?check=1&key=${encodeURIComponent(S.plan.key)}&device=${deviceId()}`)).json();
+    if (r && r.ok) { S.plan.checked = Date.now(); save(); }
+    else if (r && (r.error === "revoked" || r.error === "notfound")) { S.plan = { tier: "free", key: "" }; saveNow(); render(); toast("Your Premium key is no longer active. Message " + esc(C.instagramHandle) + " if this is a mistake."); }
+  } catch (e) {}
+}
+const KEY_ERRORS = { notfound: "Hindi mahanap ang key na 'yan. Check the letters and dashes, then try again.", revoked: "This key has been turned off. Message " + C.instagramHandle + " for help.", limit: "This key is already used on too many devices. Move Kubo with a backup file instead (Settings → Backup), or message " + C.instagramHandle + "." };
+async function activateKey(raw) {
+  const key = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!KEY_RE.test(key)) return toast("Hindi tama ang key. It looks like KUBO-AB12-CD34-XY9Z.");
+  if (!C.license.url) return toast("Key activation isn't switched on yet. Please message " + esc(C.instagramHandle) + ".");
+  if (!navigator.onLine) return toast("Kailangan ng internet para i-activate. Connect once, then Kubo works offline again.");
+  toast("Checking your key…");
+  let r; try { r = await (await fetch(`${C.license.url}?key=${encodeURIComponent(key)}&device=${deviceId()}`)).json(); } catch (e) { return toast("Couldn't reach the key checker. Check your internet and try again."); }
+  if (!r || !r.ok) return toast(esc(KEY_ERRORS[r && r.error] || "Something went wrong checking the key. Try again in a minute."));
+  const d = await verifyLicence(r.token);
+  if (!d || d.k !== key) return toast("Something went wrong checking the key. Try again in a minute.");
+  S.plan = { tier: d.t, key, token: r.token, checked: Date.now() }; saveNow(); return d.t;
+}
 const premium = () => RANK[S.plan.tier] >= 1;
 const tierName = t => ({ free: "Libre", pro: C.plans.pro.name, plus: C.plans.plus.name }[t]);
 const lockIcon = `<span class="lock" aria-label="Premium">${img("action-lock", "lk", "")}</span>`;

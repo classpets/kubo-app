@@ -119,7 +119,7 @@ on("restore", el => {
     if (!data) return toast("That file isn't a Kubo backup.");
     ask(`Replace everything on this device with the backup from ${j.exported ? new Date(j.exported).toLocaleDateString() : "this file"}?`, "Restore", () => {
       const keepPlan = premium() && !(data.plan && RANK[data.plan.tier] >= 1) ? S.plan : null;
-      S = deepMerge(fresh(), data); checkPlan(); if (keepPlan && !premium()) S.plan = keepPlan; S.profile.onboarded = true; saveNow(); render(); toast("Restored! Welcome back sa Kubo mo.", "action-move-in");
+      S = deepMerge(fresh(), data); checkPlan(); if (keepPlan && !premium()) S.plan = keepPlan; verifyPlan(); S.profile.onboarded = true; saveNow(); render(); toast("Restored! Welcome back sa Kubo mo.", "action-move-in");
     });
   });
   el.value = "";
@@ -131,9 +131,10 @@ on("csv-tasks", () => {
   [...days].sort().forEach(d => rows.push([d, (S.habitLog[d] || []).map(id => (S.habits.find(h => h.id === id) || {}).name).filter(Boolean).join("; "), S.water[d] || 0, (MOODS.find(m => m[0] === S.moods[d]) || ["", ""])[1]]));
   download(`kubo-2027-tasks-habits-${today()}.csv`, "﻿" + toCSV(rows), "text/csv");
 });
-onForm("key", d => {
-  const t = keyTier(d.key); if (!t) return toast("Hindi tama ang key. Check the letters and dashes, then try again.");
-  S.plan = { tier: t, key: d.key.trim().toUpperCase() }; save(); sfx("cheer"); burst(innerWidth / 2, innerHeight / 3, 70); render(); toast(`Welcome to ${tierName(t)}! Everything is unlocked.`, "parol-3-glowing");
+onForm("key", async (d, f) => {
+  const btn = f.querySelector("button"); if (btn) btn.disabled = true;
+  const t = await activateKey(d.key); if (btn) btn.disabled = false; if (!t) return;
+  sfx("cheer"); burst(innerWidth / 2, innerHeight / 3, 70); render(); toast(`Welcome to ${tierName(t)}! Everything is unlocked.`, "parol-3-glowing");
 });
 on("erase", () => ask("Erase your whole planner on this device? This can't be undone.", "Erase everything", () => { localStorage.removeItem(STORE_KEY); S = fresh(); saveNow(); OB.step = 0; location.hash = "home"; render(); }, true));
 let deferredInstall = null;
