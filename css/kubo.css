@@ -371,6 +371,7 @@ body.night .stat.save b { color: #7FC4E8; }
 .scene.ok { background: color-mix(in srgb, var(--gold) 25%, var(--card)); } .scene.static { min-height: 0; flex-direction: column; align-items: center; background: var(--card2); }
 .scene .sceneprop { width: 90px; } .scene .scenepose { height: 170px; width: auto; } .scene .bubble { left: 12px; right: 12px; max-width: none; top: 10px; font-size: .88rem; }
 .scene .btn { position: absolute; right: 12px; bottom: 12px; }
+.scene.ok { flex-direction: column; align-items: center; justify-content: flex-end; } .scene.ok .bubble { position: relative; left: auto; right: auto; top: auto; align-self: stretch; text-align: center; } .scene.ok .scenepose { height: 190px; }
 .scene.kind-kuryente::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 48% 70%, rgba(242,179,61,.35), transparent 45%); pointer-events: none; }
 .anim .scene .scenepose { animation: bob 1.2s ease-in-out infinite; }
 .jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); }
@@ -560,3 +561,5 @@ small.fx { display: block; color: var(--muted); font-weight: 700; font-size: .78
 .tabs.inner { flex-wrap: wrap; overflow: visible; }
 .obofw { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 2px solid var(--line); border-radius: var(--rs); padding: 10px 12px; background: var(--card); }
 .obofw input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--leaf); flex: none; } .obofw span { display: grid; gap: 2px; } .obofw small { color: var(--muted); font-weight: 400; }
+.jar.big .addrow { flex-wrap: wrap; } .jar.big .addrow input[name=amt] { flex: 1 1 100%; min-width: 0; } .jar.big .addrow .btn { flex: 1; }
+.scene.ok { min-height: 0; } .scene.ok .scenepose { height: 210px; }

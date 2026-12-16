@@ -34,6 +34,7 @@ function setGender(g) {
   if (!GENDER_HAIR[G[0]].includes(S.char.hair) || !canUse("hair", S.char.hair)) S.char.hair = G[2].hair;
   if (!S.char.face || S.char.face === GENDERS.find(x => x[0] !== G[0])[2].face) S.char.face = G[2].face;
 }
+const HEADWEAR = ["accessory-salakot-hat", "accessory-crown"];
 const HATS = ["accessory-salakot-hat", "outfit-chef", "outfit-seafarer", "outfit-construction-worker"];
 
 /* Who can wear what: free list in config, earned rewards marked free, or Premium */
@@ -161,7 +162,7 @@ async function drawChar(opts, plain) {
         }
       }
       // 4. accessory on top, sized and placed by matching its drawing's head to this figure's head
-      const am = opts.acc && M.fig[opts.acc];
+      const am = opts.acc && !(HATS.includes(fig) && HEADWEAR.includes(opts.acc)) && M.fig[opts.acc]; // no salakot or crown over a hard hat or chef hat
       if (am) {
         const ai = await loadArt("acc-" + opts.acc.replace(/^accessory-/, "")), aH = Math.max(am[3] - am[1], (am[2] - am[0]) / 0.95), s3 = headH / aH;
         const aCx = (am[0] + am[2]) / 2, aCy = am[3] - aH / 2;

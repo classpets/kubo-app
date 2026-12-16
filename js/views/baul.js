@@ -52,7 +52,7 @@ function billCard(b) {
 }
 function funnyScene(b) {
   const k = BILL_KINDS[b.kind] || BILL_KINDS.iba;
-  return `<div class="scene kind-${b.kind}">${img(k.off, "sceneprop", "")}${img(k.pose, "scenepose", "")}<div class="bubble">${esc(k.line)}</div><button class="btn sm" data-act="bill-pay" data-id="${b.id}">Bayaran na</button></div>`;
+  return `<div class="scene kind-${b.kind}">${img(k.off, "sceneprop", "")}${charImg({ fig: k.pose }, "scenepose", "")}<div class="bubble">${esc(k.line)}</div><button class="btn sm" data-act="bill-pay" data-id="${b.id}">Bayaran na</button></div>`;
 }
 const ordinal = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 
@@ -113,7 +113,7 @@ const TABS = {
     return `<div class="cardhead pad"><h2>Mga alkansya</h2><button class="btn sm" data-act="jar-new">${img("action-add", "bi")} New jar${lockIf(limit)}</button></div>
     ${limit ? `<p class="muted small">${lockIcon} Free plan has ${C.free.jars} jar${C.free.jars === 1 ? "" : "s"}. Premium gives unlimited jars.</p>` : ""}
     <div class="jars">${S.jars.map(j => `<section class="card jar big">
-      <div class="jarart">${img(ALK[jarStage(j) - 1], "alk", "")}${img("jar-" + (JAR_COLORS.includes(j.color) ? j.color : "green"), "jarc", "")}</div>
+      <div class="jarart">${img(ALK[jarStage(j) - 1], "alk", "")}${jarStage(j) < 6 ? img("jar-" + (JAR_COLORS.includes(j.color) ? j.color : "green"), "jarc", "") : ""}</div>
       <h3>${esc(j.name)}</h3><p class="big">${money(j.saved)}<small> / ${money(j.goal)}</small></p>${fx(j.saved)}
       <div class="bar"><i style="width:${pct(j.saved, j.goal)}%"></i></div>
       <p class="muted small">${j.goal > j.saved ? `${money(j.goal - j.saved)} to go` : j.broken ? "Nabasag na! Enjoy mo." : "Puno na! 🎉"}</p>
@@ -130,7 +130,7 @@ const TABS = {
       </section>
       <section class="card span5"><h2>Bill alerts</h2>
         ${late.length ? (premium() ? late.map(funnyScene).join("") : `<div class="scene static">${img((BILL_KINDS[late[0].kind] || BILL_KINDS.iba).late, "sceneprop", "")}<p><b>${late.length} bill${late.length > 1 ? "s" : ""} overdue.</b></p></div>${lockCard("Funny bill alerts", "Brownout, walang tubig, kumakatok na landlord: animated scenes that make you laugh, then pay.", true)}`)
-        : `<div class="scene ok">${img("pose-relief-with-receipt", "scenepose", "")}<div class="bubble">Walang overdue! Ang galing mo.</div></div>`}
+        : `<div class="scene ok"><div class="bubble">Walang overdue! Ang galing mo.</div>${charImg({ face: "ex-laughing" }, "scenepose", "")}</div>`}
       </section></div>`;
   },
   utang() {

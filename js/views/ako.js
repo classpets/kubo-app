@@ -17,7 +17,7 @@ VIEWS.ako = () => {
   if (akoTab === "hair") body = GENDER_HAIR[g].map(id => tile("hair", id, (HAIRS.find(h => h[0] === id) || ["", id])[1], id === "none" ? img("face-shape-round", "") : img(id, ""), c.hair === id)).join("");
   if (akoTab === "face") body = FACES.map(([id, n]) => tile("face", id, n, img(id, ""), c.face === id)).join("");
   if (akoTab === "outfit") body = [...freeOut, ...paidOut].map(([id, n]) => tile("look", id, n, img(id === "body" ? "skin" + (c.tone + 1) : id, ""), c.look === id)).join("");
-  if (akoTab === "acc") body = tile("acc", "none", "Wala", img("action-clear", ""), !c.acc) + accs.map(([id, n]) => tile("look", id, n, img(id, ""), c.acc === id)).join("") + `<p class="muted small full">Accessories go on top of any outfit. Tap one to wear it, tap Wala to take it off.</p>`;
+  if (akoTab === "acc") body = tile("acc", "none", "Wala", img("action-clear", ""), !c.acc) + accs.map(([id, n]) => tile("look", id, n, img(id, ""), c.acc === id)).join("") + `<p class="muted small full">Accessories go on top of any outfit. Tap one to wear it, tap Wala to take it off.${HATS.includes(c.look) ? " Your outfit already has a hat, so the Salakot and Korona won't show with it." : ""}</p>`;
   if (akoTab === "expr") body = EXPRESSIONS.map(([id, n]) => `<button class="tile ${(c.expr || "") === id ? "on" : ""}" data-act="ako-expr" data-id="${id}"><span class="tart">${id ? charImg({ face: id, head: true }, "tchar head") : img("action-today", "")}</span><b>${n}</b></button>`).join("");
   if (akoTab === "pet") body = PETS.map(([id, n]) => tile("pet", id, n, id === "none" ? img("action-clear", "") : img(id + "-happy", ""), c.pet === id)).join("") + `<p class="muted small full">Your pet stays with you on the dashboard.</p>`;
   return `
