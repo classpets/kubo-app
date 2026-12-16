@@ -111,7 +111,7 @@ const TABS = {
   alkansya() {
     const limit = !premium() && S.jars.length >= C.free.jars;
     return `<div class="cardhead pad"><h2>Mga alkansya</h2><button class="btn sm" data-act="jar-new">${img("action-add", "bi")} New jar${lockIf(limit)}</button></div>
-    ${limit ? `<p class="muted small">${lockIcon} Free plan has ${C.free.jars} jar. Premium gives unlimited jars.</p>` : ""}
+    ${limit ? `<p class="muted small">${lockIcon} Free plan has ${C.free.jars} jar${C.free.jars === 1 ? "" : "s"}. Premium gives unlimited jars.</p>` : ""}
     <div class="jars">${S.jars.map(j => `<section class="card jar big">
       <div class="jarart">${img(ALK[jarStage(j) - 1], "alk", "")}${img("jar-" + (JAR_COLORS.includes(j.color) ? j.color : "green"), "jarc", "")}</div>
       <h3>${esc(j.name)}</h3><p class="big">${money(j.saved)}<small> / ${money(j.goal)}</small></p>${fx(j.saved)}
@@ -203,9 +203,9 @@ VIEWS.baul = () => `
   <section class="banner room-baul">
     ${img(roomBg("baul"), "bannerbg", "")}
     <div class="bannertxt"><h1>Baul</h1><p>Pera, ipon, utang at padala. Ligtas sa baul.</p></div>
-    <div class="bannerchar">${charImg({ fig: "pose-counting-coins" }, "bchar")}</div>
+    <div class="roomstage"><div class="rschar">${charImg({ fig: "pose-counting-coins" }, "bchar")}</div></div>
   </section>
-  <nav class="tabs" aria-label="Baul sections">${BAUL_TABS.map(([id, n, pro]) => `<button class="${baulTab === id ? "on" : ""}" data-act="btab" data-t="${id}" aria-pressed="${baulTab === id}">${n}${pro && !premium() ? " " + lockIcon : ""}</button>`).join("")}</nav>
+  <nav class="tabs" aria-label="Baul sections">${BAUL_TABS.filter(([id]) => S.profile.ofw || !["padala", "balikbayan"].includes(id) || baulTab === id).map(([id, n, pro]) => `<button class="${baulTab === id ? "on" : ""}" data-act="btab" data-t="${id}" aria-pressed="${baulTab === id}">${n}${pro && !premium() ? " " + lockIcon : ""}</button>`).join("")}</nav>
   <div class="baul-body">${TABS[baulTab]()}</div>`;
 
 on("btab", el => { baulTab = el.dataset.t; if (route !== "baul") go("baul"); else refresh(); });

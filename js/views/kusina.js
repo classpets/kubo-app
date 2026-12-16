@@ -63,7 +63,7 @@ VIEWS.kusina = () => {
   <section class="banner room-kusina">
     ${img(roomBg("kusina"), "bannerbg", "")}
     <div class="bannertxt"><h1>Kusina</h1><p>Today's to-do. Bawat tapos na task, may sangkap sa kaldero.</p></div>
-    ${potScene(d, "inbanner")}
+    <div class="roomstage">${potScene(d, "inbanner")}</div>
   </section>
   <div class="grid kusina-grid">
     <section class="card span8">
@@ -87,8 +87,8 @@ VIEWS.kusina = () => {
     <section class="card span6 restcard">
       <div class="cardhead"><h2>Rest day</h2></div>
       <div class="row gap">${img("duyan-hammock", "resticon", "")}<div><p>Pagod? Mark today as a rest day. It still counts as a check-in, so your streak and your kubo keep going.</p>
-      <button class="btn ${rest ? "ghost" : ""}" data-act="rest-toggle">${rest ? "Back to work mode" : "Pahinga muna today"}</button></div></div>
-      <p class="muted small">Rest days this month: ${Object.keys(S.restDays).filter(k => k.startsWith(ym(now()))).length}</p>
+      <button class="btn ${rest ? "ghost" : ""}" data-act="rest-toggle">${rest ? "Back to work mode" : "Pahinga muna today"}</button>
+      <p class="muted small restcount">Rest days this month: ${Object.keys(S.restDays).filter(k => k.startsWith(ym(now()))).length}</p></div></div>
     </section>
   </div>`;
 };

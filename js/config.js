@@ -30,17 +30,22 @@ window.KUBO = {
 
   // ---- What the FREE version gets. Premium is unlimited. ----
   free: {
-    tasksPerDay: 5,      // Kusina tasks per day
+    tasksPerDay: 10,     // Kusina tasks per day
     eventsPerMonth: 10,  // Sala events per month
-    notes: 3,            // Sala notes
+    notesPerMonth: 10,   // Sala fridge notes made per month
     habits: 3,           // Kwarto habits
-    jars: 1,             // Baul savings jars
+    jars: 3,             // Baul savings jars
     bills: 2,            // Baul bills
-    hair: ["hair-short-tousled", "hair-bob", "hair-ponytail"],
-    outfits: ["body", "outfit-teen-casual", "outfit-office-worker"],
-    pets: ["cat"],
+    // 4 free hairstyles for each gender
+    hair: {
+      girl: ["hair-bob", "hair-ponytail", "hair-long-straight", "hair-bun"],
+      boy: ["hair-short-tousled", "hair-short-side-swept", "hair-buzz-cut", "hair-curly"]
+    },
+    // the everyday look plus 6 top Filipino work outfits
+    outfits: ["body", "outfit-office-worker", "outfit-nurse", "outfit-call-center-agent", "outfit-seafarer", "outfit-construction-worker", "outfit-housekeeper"],
+    pets: ["cat", "dog", "carabao", "rooster", "tarsier"],
     faces: ["face-happy", "face-lashes"],
-    poses: ["pose-standing", "pose-waving"]
+    expressions: "all"
   },
 
   // Check-ins needed to finish one month's part of the kubo

@@ -15,7 +15,6 @@ function companionLine() {
 }
 function heroScene() {
   const stage = kuboStage(), d = today(), ts = S.tasks.filter(t => t.date === d), allDone = ts.length && ts.every(t => t.done);
-  const pose = S.char.pose && canUse("pose", S.char.pose) ? S.char.pose : ""; // no pose picked: show the outfit
   const [line, room] = companionLine();
   const n = now(), m = n.getFullYear() === C.year ? n.getMonth() : null;
   return `<div class="hero">
@@ -25,7 +24,7 @@ function heroScene() {
       ${img("field-cut", "field", "")}
       ${img("lupa-wide", "lupa", "")}
       ${img("kubo-lot-" + stage, "kubo", `Your kubo, stage ${stage} of 8`)}
-      <div class="companion">${charImg(pose ? { fig: pose } : {}, "comp")}</div>
+      <div class="companion">${charImg({}, "comp")}</div>
       ${petImg("pet")}
     </div>
     <div class="bubble">${esc(line)}${room ? ` <button class="link" data-act="go" data-to="${room}">Tara</button>` : ""}</div>
@@ -35,7 +34,7 @@ function heroScene() {
 function checkinBox() {
   const d = today();
   if (checkedIn(d)) return `<div class="checked">${img("action-done", "")}<div><b>Checked in today</b><small>${streak()}-day streak · ${Object.keys(S.checkins).length} check-ins total</small></div></div>`;
-  return `<div class="checkin"><b>Kumusta ka today? Tap to check in:</b><div class="moods sm">${MOODS.map(([f, n]) => `<button class="mood" data-act="checkin" data-f="${f}">${img(f, "", n)}<small>${n}</small></button>`).join("")}</div></div>`;
+  return `<div class="checkin"><b>Kumusta ka today? Tap to check in:</b><div class="moods sm">${MOODS.map(([f, n]) => `<button class="mood" data-act="checkin" data-f="${f}">${charImg({ face: f, head: true }, "moodface", n)}<small>${n}</small></button>`).join("")}</div></div>`;
 }
 VIEWS.home = () => {
   const d = today(), ts = tasksOn(d), done = ts.filter(t => t.done).length, mm = monthMoney(ym(now()));

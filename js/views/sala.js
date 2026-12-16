@@ -17,6 +17,10 @@ let salaMonth = null, salaView = "month", salaDay = null;
 const eventsOn = d => S.events.filter(e => e.date === d).sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
 const isPayday = d => { const x = toDate(d), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return (S.profile.paydays || []).some(p => Math.min(p, last) === x.getDate()); };
 const billsOn = d => { const x = toDate(d), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return S.bills.filter(b => Math.min(b.dueDay, last) === x.getDate()); };
+/* Free plan: notes made this month (a note keeps the month it was first made, even after edits) */
+const noteMonth = no => (no.made || no.date || "").slice(0, 7);
+const notesThisMonth = () => S.notes.filter(no => noteMonth(no) === today().slice(0, 7)).length;
+const notesFull = () => !premium() && notesThisMonth() >= C.free.notesPerMonth;
 const evFull = d => { const x = toDate(d); return !premium() && eventsInMonth(x.getFullYear(), x.getMonth()) >= C.free.eventsPerMonth; };
 function eventsInMonth(y, m) { const pre = `${y}-${pad(m + 1)}`; return S.events.filter(e => e.date.startsWith(pre)).length; }
 
@@ -89,6 +93,21 @@ function weekGrid(anchor) {
   }
   return `<div class="wgrid">${cols}</div>`;
 }
+/* Day view: the hours of one day, with all-day items, tasks, bills and sweldo on top */
+function dayGrid(ds) {
+  const evs = eventsOn(ds), allDay = evs.filter(e => !e.time), timed = evs.filter(e => e.time), tk = S.tasks.filter(x => x.date === ds);
+  const first = Math.min(7, ...timed.map(e => +e.time.slice(0, 2))), last = Math.max(21, ...timed.map(e => +(e.end || e.time).slice(0, 2)));
+  let hours = "";
+  for (let h = first; h <= last; h++) {
+    const here = timed.filter(e => +e.time.slice(0, 2) === h);
+    hours += `<div class="dhour"><span class="hl">${fmtTime(pad(h) + ":00")}</span><div class="hs">${here.map(e => `<button class="wev" style="--c:${col(e.color)}" data-act="ev-edit" data-id="${e.id}"><small>${fmtTime(e.time)}${e.end ? "–" + fmtTime(e.end) : ""}</small>${u(e.title)}${e.place ? ` · ${u(e.place)}` : ""}</button>`).join("")}</div></div>`;
+  }
+  return `<div class="dgrid">
+    <div class="dtop">${HOLIDAYS[ds] ? `<div class="wev hol">${esc(HOLIDAYS[ds])}</div>` : ""}${isPayday(ds) ? `<div class="wev pay">Sweldo day</div>` : ""}${billsOn(ds).map(b => `<div class="wev bill">${u(b.name)} due</div>`).join("")}
+      ${allDay.map(e => `<button class="wev" style="--c:${col(e.color)}" data-act="ev-edit" data-id="${e.id}"><small>Buong araw</small>${u(e.title)}</button>`).join("")}
+      ${tk.map(t => `<div class="wtask ${t.done ? "done" : ""}">${t.done ? "✓" : "○"} ${u(t.title)}</div>`).join("")}</div>
+    ${hours}</div>`;
+}
 function dayPanel(ds) {
   const evs = eventsOn(ds);
   return `<div class="daypanel">
@@ -97,7 +116,7 @@ function dayPanel(ds) {
     ${isPayday(ds) ? `<p class="paytag">${img("notif-sweldo-day", "")} Sweldo day!</p>` : ""}
     ${billsOn(ds).map(b => `<p class="paytag">${img("bill", "")} ${u(b.name)} due · ${money(b.amount)}</p>`).join("")}
     <ul class="evlist">${evs.map(e => `<li style="--c:${col(e.color)}"><div><b>${esc(e.title)}</b><small>${e.time ? fmtTime(e.time) + (e.end ? "–" + fmtTime(e.end) : "") : "Buong araw"}${e.place ? " · " + u(e.place) : ""}</small>${e.note ? `<p>${u(e.note)}</p>` : ""}</div>
-      <div class="evbtns"><a class="btn xs ghost" href="${gcalLink(e)}" target="_blank" rel="noopener" data-act="${premium() ? "" : "gcal-lock"}">+ Google${lockIf(!premium())}</a><button class="btn xs ghost" data-act="ev-ics" data-id="${e.id}">+ Apple / Outlook${lockIf(!premium())}</button><button class="btn xs ghost" data-act="ev-edit" data-id="${e.id}">Edit</button></div></li>`).join("") || `<li class="empty">Walang lakad. Free day!</li>`}</ul>
+      <div class="evbtns"><a class="btn xs ghost" href="${gcalLink(e)}" target="_blank" rel="noopener">+ Google</a><button class="btn xs ghost" data-act="ev-ics" data-id="${e.id}">+ Apple</button><button class="btn xs ghost" data-act="ev-edit" data-id="${e.id}">Edit</button></div></li>`).join("") || `<li class="empty">Walang lakad. Free day!</li>`}</ul>
   </div>`;
 }
 
@@ -105,42 +124,43 @@ VIEWS.sala = () => {
   const n = now(), base = salaMonth || { y: n.getFullYear(), m: n.getMonth() };
   salaDay = salaDay || today();
   const notes = [...S.notes].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at);
-  const atLimit = !premium() && S.notes.length >= C.free.notes;
+  const atLimit = notesFull();
   return `
   <section class="banner room-sala">
     ${img(roomBg("sala"), "bannerbg", "")}
     <div class="bannertxt"><h1>Sala</h1><p>Calendar, lakad at notes ng buong bahay.</p></div>
+    <div class="roomstage"><div class="rschar">${charImg({ fig: "pose-resting-with-tea" }, "bchar")}</div></div>
   </section>
   <div class="grid sala-grid">
     <section class="card span8">
       <div class="cardhead">
-        <div class="seg" role="tablist"><button role="tab" class="${salaView === "month" ? "on" : ""}" data-act="sala-view" data-v="month" aria-selected="${salaView === "month"}">Month</button><button role="tab" class="${salaView === "week" ? "on" : ""}" data-act="sala-view" data-v="week" aria-selected="${salaView === "week"}">Week ${premium() ? "" : lockIcon}</button></div>
-        <h2 class="mtitle">${salaView === "month" ? `${MONTHS[base.m]} ${base.y}` : `Week of ${shortDate(addDays(salaDay, -toDate(salaDay).getDay()))}`}</h2>
+        <div class="seg" role="tablist">${[["month", "Month"], ["week", "Week"], ["day", "Day"]].map(([v, n]) => `<button role="tab" class="${salaView === v ? "on" : ""}" data-act="sala-view" data-v="${v}" aria-selected="${salaView === v}">${n}</button>`).join("")}</div>
+        <h2 class="mtitle">${salaView === "month" ? `${MONTHS[base.m]} ${base.y}` : salaView === "week" ? `Week of ${shortDate(addDays(salaDay, -toDate(salaDay).getDay()))}` : niceDate(salaDay)}</h2>
         <div class="daynav"><button class="btn xs ghost" data-act="sala-nav" data-n="-1" aria-label="Previous">‹</button><button class="btn xs ghost" data-act="sala-nav" data-n="0">Today</button><button class="btn xs ghost" data-act="sala-nav" data-n="1" aria-label="Next">›</button></div>
       </div>
-      ${salaView === "month" ? monthGrid(base.y, base.m) : weekGrid(salaDay)}
+      ${salaView === "month" ? monthGrid(base.y, base.m) : salaView === "week" ? weekGrid(salaDay) : dayGrid(salaDay)}
       <p class="legend"><span><i class="lg ci"></i>check-in</span><span><i class="lg hol"></i>holiday</span><span>${img("bill", "mk")} bill due</span><span>${img("money-peso-coin", "mk")} sweldo</span><span><em class="tk">2/3</em> tasks</span></p>
     </section>
     <section class="card span4">${dayPanel(salaDay)}</section>
     <section class="card span12 notes-card">
       <div class="cardhead"><h2>Notes sa ref</h2><div class="row gap">
         <button class="btn sm" data-act="note-new">${img("action-add", "bi")} New note${lockIf(atLimit)}</button></div></div>
-      ${atLimit ? `<p class="muted small">${lockIcon} Free plan keeps ${C.free.notes} notes. Premium is unlimited.</p>` : ""}
+      ${atLimit ? `<p class="muted small">${lockIcon} Free plan: ${C.free.notesPerMonth} new notes a month. Premium is unlimited.</p>` : ""}
       <div class="notes">${notes.map(no => `<article class="note" style="--n:${col(no.color, NOTE_COLORS[0])}"><button class="pin ${no.pin ? "on" : ""}" data-act="note-pin" data-id="${no.id}" aria-label="Pin note">📌</button><h3>${esc(no.title || "Note")}</h3><p>${esc(no.body).replace(/\n/g, "<br>")}</p><footer><small>${shortDate(no.date || today())}</small><button class="link" data-act="note-edit" data-id="${no.id}">Edit</button></footer></article>`).join("") || `<div class="empty">${img("refrigerator-door-sticky-notes", "")}<span>Wala pang note. Lists, ideas, reminders para sa sarili.</span></div>`}</div>
     </section>
     <section class="card span12">
-      <div class="cardhead"><h2>Google & Apple Calendar</h2>${premium() ? "" : `<span class="tag">${lockIcon} Premium</span>`}</div>
-      <p>Each event has <b>+ Google</b> (opens Google Calendar with the event filled in) and <b>+ Apple / Outlook</b> (downloads a calendar file your phone opens). You can also move everything at once:</p>
-      <div class="row gap wrap"><button class="btn ghost" data-act="ics-all">Export all events (.ics)${lockIf(!premium())}</button>${premium() ? `<label class="btn ghost filebtn">Import from Google (.ics)<input type="file" accept=".ics,text/calendar" data-change="ics-import" hidden></label>` : `<button class="btn ghost" data-act="ics-import-lock">Import from Google (.ics)${lockIcon}</button>`}</div>
+      <div class="cardhead"><h2>Google & Apple Calendar</h2></div>
+      <p>Each event has <b>+ Google</b> (opens Google Calendar with the event filled in) and <b>+ Apple</b> (downloads a calendar file your iPhone or Mac opens). You can also move everything at once:</p>
+      <div class="row gap wrap"><button class="btn ghost" data-act="ics-all">Export all events (.ics)</button><label class="btn ghost filebtn">Import from Google (.ics)<input type="file" accept=".ics,text/calendar" data-change="ics-import" hidden></label></div>
       <p class="muted small">To get your Google events into Kubo: Google Calendar on a computer → Settings → Import & export → Export, unzip, then import the .ics here.</p>
     </section>
   </div>`;
 };
 on("sala-day", el => { salaDay = el.dataset.d; refresh(); if (innerWidth < 760) setTimeout(() => $(".daypanel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); });
-on("sala-view", el => { if (el.dataset.v === "week" && !gate("Week view")) return; salaView = el.dataset.v; refresh(); });
+on("sala-view", el => { salaView = el.dataset.v; refresh(); });
 on("sala-nav", el => {
   const n = +el.dataset.n, t = now();
-  if (salaView === "week") { salaDay = n === 0 ? today() : addDays(salaDay, n * 7); const d = toDate(salaDay); salaMonth = { y: d.getFullYear(), m: d.getMonth() }; }
+  if (salaView === "week" || salaView === "day") { salaDay = n === 0 ? today() : addDays(salaDay, n * (salaView === "week" ? 7 : 1)); const d = toDate(salaDay); salaMonth = { y: d.getFullYear(), m: d.getMonth() }; }
   else if (n === 0) { salaMonth = null; salaDay = today(); }
   else { const b = salaMonth || { y: t.getFullYear(), m: t.getMonth() }; const d = new Date(b.y, b.m + n, 1); salaMonth = { y: d.getFullYear(), m: d.getMonth() }; }
   refresh();
@@ -173,12 +193,9 @@ onForm("ev-save", d => {
   save(); closeModal(); sfx("ok"); refresh(); toast("Naka-save sa Sala.", "nav-calendar");
 });
 on("ev-del", el => ask("Delete this event?", "Delete", () => { S.events = S.events.filter(x => x.id !== el.dataset.id); save(); refresh(); }, true));
-on("ics-import-lock", () => upsell("Calendar import"));
-on("gcal-lock", (el, e) => { upsell("Google Calendar links"); });
-on("ev-ics", el => { if (!gate("Apple and Outlook calendar files")) return; const e = S.events.find(x => x.id === el.dataset.id); download(`${e.title.replace(/[^\w]+/g, "-")}.ics`, icsWrap(icsEvent(e)), "text/calendar"); });
-on("ics-all", () => { if (!gate("Calendar export")) return; if (!S.events.length) return toast("Wala pang events to export."); download(`kubo-2027-events.ics`, icsWrap(S.events.map(icsEvent).join("\r\n")), "text/calendar"); toast(`${S.events.length} events exported. Open the file to add them to your calendar.`); });
+on("ev-ics", el => { const e = S.events.find(x => x.id === el.dataset.id); download(`${e.title.replace(/[^\w]+/g, "-")}.ics`, icsWrap(icsEvent(e)), "text/calendar"); });
+on("ics-all", () => { if (!S.events.length) return toast("Wala pang events to export."); download(`kubo-2027-events.ics`, icsWrap(S.events.map(icsEvent).join("\r\n")), "text/calendar"); toast(`${S.events.length} events exported. Open the file to add them to your calendar.`); });
 on("ics-import", el => {
-  if (!premium()) { el.value = ""; return upsell("Calendar import"); }
   const f = el.files[0]; if (!f) return;
   f.text().then(t => { const evs = parseICS(t); const have = new Set(S.events.map(e => e.date + e.time + e.title)); const add = evs.filter(e => !have.has(e.date + e.time + e.title)); S.events.push(...add); save(); refresh(); toast(`${add.length} event${add.length === 1 ? "" : "s"} imported${evs.length - add.length ? `, ${evs.length - add.length} already here` : ""}.`); });
 });
@@ -189,8 +206,8 @@ function noteForm(no) {
   <fieldset class="colors"><legend>Paper</legend>${NOTE_COLORS.map(c => `<label class="cdot" style="--c:${c}"><input type="radio" name="color" value="${c}" ${(no.color || NOTE_COLORS[0]) === c ? "checked" : ""}><span></span></label>`).join("")}</fieldset>
   <div class="row gap end">${no.id ? `<button type="button" class="btn red ghost" data-act="note-del" data-id="${no.id}">Delete</button>` : ""}<button class="btn">Save</button></div></form>`;
 }
-on("note-new", () => { if (!premium() && S.notes.length >= C.free.notes) return upsell(`More than ${C.free.notes} notes`); modal(noteForm({})); });
+on("note-new", () => { if (notesFull()) return upsell(`More than ${C.free.notesPerMonth} notes a month`); modal(noteForm({})); });
 on("note-edit", el => modal(noteForm(S.notes.find(x => x.id === el.dataset.id))));
-onForm("note-save", d => { const data = { title: d.title.trim(), body: d.body, color: d.color, at: Date.now(), date: today() }; if (d.id) Object.assign(S.notes.find(x => x.id === d.id), data); else S.notes.push({ id: uid(), ...data }); save(); closeModal(); refresh(); });
+onForm("note-save", d => { const data = { title: d.title.trim(), body: d.body, color: d.color, at: Date.now(), date: today() }; if (d.id) Object.assign(S.notes.find(x => x.id === d.id), data); else { if (notesFull()) return upsell(`More than ${C.free.notesPerMonth} notes a month`); S.notes.push({ id: uid(), made: today(), ...data }); } save(); closeModal(); refresh(); });
 on("note-del", el => ask("Delete this note?", "Delete", () => { S.notes = S.notes.filter(x => x.id !== el.dataset.id); save(); refresh(); }, true));
 on("note-pin", el => { const n = S.notes.find(x => x.id === el.dataset.id); n.pin = !n.pin; save(); refresh(); });

@@ -119,7 +119,7 @@ function ksApply() {
     if (g === "health") for (const h of (a.h || [])) { if (h.startsWith("8 baso")) S.settings.waterGoal = 8; else habit(L(h, (HEALTH.find(x => x[0] === h) || [h, h])[1])); }
     if (g === "career" && a.goal) {
       S.tasks.push({ id: uid(), title: a.step, date: today(), cat: "trabaho", time: "", done: false, at: Date.now(), star: true });
-      if (premium() || S.notes.length < C.free.notes) S.notes.push({ id: uid(), title: L("Goal ko ngayong ", "My goal for ") + C.year, body: `${a.goal}\n\n1. ${a.step}\n2. \n3. `, color: "#F2B33D", at: Date.now(), date: today() });
+      if (premium() || notesThisMonth() < C.free.notesPerMonth) S.notes.push({ id: uid(), made: today(), title: L("Goal ko ngayong ", "My goal for ") + C.year, body: `${a.goal}\n\n1. ${a.step}\n2. \n3. `, color: "#F2B33D", at: Date.now(), date: today() });
       Object.assign(goal, { text: a.goal });
     }
     if (g === "family") { if ((a.fam || []).includes("call")) habit(L(`Kumustahin si ${a.who || "Nanay"}`, `Check in with ${a.who || "family"}`)); Object.assign(goal, { who: a.who || "", padala: (a.fam || []).includes("padala") }); }

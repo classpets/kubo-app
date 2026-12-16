@@ -7,7 +7,8 @@ function loadDemo() {
   S = fresh(); S.plan = keepPlan; S.settings = Object.assign(S.settings, { mode: keepSettings.mode, theme: keepSettings.theme, sound: keepSettings.sound });
   S.demo = true;
   Object.assign(S.profile, { name: "Kaye", planner: "Kubo ni Kaye", currency: "PHP", onboarded: true, paydays: [15, 30] });
-  Object.assign(S.char, { tone: 3, look: "outfit-office-worker", hair: "hair-bob", face: "face-lashes", pet: "cat", pose: "" });
+  S.profile.ofw = true;
+  Object.assign(S.char, { tone: 3, look: "outfit-office-worker", gender: "girl", hair: "hair-bob", face: "face-lashes", pet: "cat" });
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const start = `${C.year}-01-01` <= t ? `${C.year}-01-01` : addDays(t, -20);
   // check-ins: most days since the start

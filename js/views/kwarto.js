@@ -25,7 +25,7 @@ VIEWS.kwarto = () => {
   <section class="banner room-kwarto">
     ${img(roomBg("kwarto"), "bannerbg", "")}
     <div class="bannertxt"><h1>Kwarto</h1><p>Habits, pahinga at pag-aalaga sa sarili.</p></div>
-    <div class="bannerchar">${charImg({ fig: isNight() ? "pose-napping-in-hammock" : "pose-resting-with-tea" }, "bchar")}</div>
+    <div class="roomstage"><div class="rschar">${charImg({ fig: isNight() ? "pose-napping-in-hammock" : "pose-resting-with-tea" }, "bchar")}</div></div>
   </section>
   <div class="grid kwarto-grid">
     <section class="card span8">
@@ -49,8 +49,8 @@ VIEWS.kwarto = () => {
     </section>
     <section class="card span6">
       <div class="cardhead"><h2>Kumusta ka today?</h2></div>
-      <div class="moods">${MOODS.map(([f, n]) => `<button class="mood ${S.moods[t] === f ? "on" : ""}" data-act="mood" data-f="${f}">${img(f, "", n)}<small>${n}</small></button>`).join("")}</div>
-      <div class="moodweek">${last7.map(d => `<span title="${niceDate(d)}">${S.moods[d] ? img(S.moods[d], "") : "<i></i>"}<small>${day1(toDate(d).getDay())}</small></span>`).join("")}</div>
+      <div class="moods">${MOODS.map(([f, n]) => `<button class="mood ${S.moods[t] === f ? "on" : ""}" data-act="mood" data-f="${f}">${charImg({ face: f, head: true }, "moodface", n)}<small>${n}</small></button>`).join("")}</div>
+      <div class="moodweek">${last7.map(d => `<span title="${niceDate(d)}">${S.moods[d] ? charImg({ face: S.moods[d], head: true }, "moodface", "") : "<i></i>"}<small>${day1(toDate(d).getDay())}</small></span>`).join("")}</div>
     </section>
     <section class="card span8">
       <div class="cardhead"><h2>Daily routines</h2>${premium() ? "" : `<span class="tag">${lockIcon} Premium</span>`}</div>

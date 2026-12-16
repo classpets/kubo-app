@@ -18,6 +18,7 @@ VIEWS.settings = () => {
         <label>Your name<input name="name" maxlength="24" value="${esc(S.profile.name)}"></label>
         <label>Planner name<input name="planner" maxlength="32" value="${esc(S.profile.planner)}"></label>
         <label>Water goal (glasses a day)<input name="waterGoal" type="number" min="4" max="16" value="${s.waterGoal}"></label>
+        <label class="check"><input type="checkbox" name="ofw" ${S.profile.ofw ? "checked" : ""}> OFW ako (show Padala and Balikbayan box in the Baul)</label>
         <button class="btn">Save</button>
       </form></section>
     <section class="card span6"><div class="cardhead"><h2>Itsura</h2>${premium() ? "" : `<span class="tag">${lockIcon} Premium</span>`}</div>
@@ -90,8 +91,8 @@ VIEWS.settings = () => {
     </section>
   </div>`;
 };
-const APP_VERSION = "2.1.3";
-onForm("set-profile", d => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.settings.waterGoal = clamp(parseInt(d.waterGoal) || 8, 4, 16); save(); refresh(); toast("Saved."); });
+const APP_VERSION = "2.2.0";
+onForm("set-profile", d => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.settings.waterGoal = clamp(parseInt(d.waterGoal) || 8, 4, 16); S.profile.ofw = !!d.ofw; save(); refresh(); toast("Saved."); });
 on("set-toggle", el => {
   const path = el.dataset.k.split("."), last = path.pop(), o = path.reduce((x, k) => x[k], S.settings);
   o[last] = el.checked; save();
@@ -148,9 +149,9 @@ const FEATURES = [
   ["Kusina: kaldero, ingredients, ulam of the day, rest day", 1, 1],
   ["Kusina: leftovers from earlier days", 0, 1],
   ["Sala: month calendar, holidays, events", `${C.free.eventsPerMonth}/month`, "Unlimited"],
-  ["Sala: week view", 0, 1],
-  ["Sala: notes", `${C.free.notes}`, "Unlimited"],
-  ["Google, Apple and Outlook calendar add, import, export", 0, 1],
+  ["Sala: month, week and day views", 1, 1],
+  ["Sala: fridge notes", `${C.free.notesPerMonth}/month`, "Unlimited"],
+  ["Google and Apple calendar add, import, export", 1, 1],
   ["Kwarto: habits", `${C.free.habits}`, "Unlimited"],
   ["Kwarto: water, self-care, mood, 7-day progress", 1, 1],
   ["Kwarto: morning and night routines", 0, 1],
@@ -162,7 +163,10 @@ const FEATURES = [
   ["Padala log and balikbayan box goals", 0, 1],
   ["Monthly reports and CSV export", 0, 1],
   ["Character: all skin tones", 1, 1],
-  ["Character: hair, outfits, accessories, pets, poses", "Starter set", "All"],
+  ["Character: all expressions and pets", 1, 1],
+  ["Character: hairstyles", "4 per gender", "All"],
+  ["Character: work outfits", `${C.free.outfits.length - 1}`, "All"],
+  ["Character: accessories", "Earn in Hagdan", "All"],
   ["Animations: steam, flames, coins, confetti, flying letters", 0, 1],
   ["Background music", "1 song", "3 songs"],
   ["Night mode and themes", 0, 1],

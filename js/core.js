@@ -45,11 +45,11 @@ const fmtTime = t => { if (!t) return ""; const [h, m] = t.split(":").map(Number
 const DEFAULT_SELFCARE = ["Uminom ng gamot o vitamins", "Mag-stretch ng 5 minuto", "Maglakad ng 10 minuto", "Tumawag o mag-message sa pamilya", "Skincare o ligo", "Matulog bago mag-11"];
 const fresh = () => ({
   v: 2, created: new Date().toISOString(),
-  profile: { name: "", planner: "Ang Kubo Ko", currency: "PHP", onboarded: false, life: "", paydays: [15, 30] },
+  profile: { name: "", planner: "Ang Kubo Ko", currency: "PHP", onboarded: false, life: "", ofw: false, goals: [], paydays: [15, 30] },
   goals: [],
   settings: { theme: "kubo", mode: "day", sound: true, music: false, song: "umaga", sfxVol: 80, musicVol: 60, lang: "tl", fx: { on: false, cur: "PHP", rate: 0 }, notify: { bills: true, events: true, water: false }, lastBackup: null, waterGoal: 8 },
   plan: { tier: "free", key: "" },
-  char: { tone: 3, look: "body", hair: "hair-short-tousled", face: "face-happy", pet: "cat", preset: "neutral" },
+  char: { tone: 3, look: "body", gender: "girl", hair: "hair-long-straight", face: "face-lashes", pet: "cat" },
   tasks: [], restDays: {}, pantry: {}, meals: {},
   events: [], notes: [],
   habits: [], habitLog: {}, water: {}, selfcare: DEFAULT_SELFCARE.map(t => ({ id: uid(), t })), selfLog: {},
@@ -282,15 +282,10 @@ const BADGES = [
   { id: "kubo", art: "badge-fireworks", name: "Buo ang kubo", how: "Finish all 12 months", test: () => monthsDone() >= 12 }
 ];
 const REWARDS = [
-  { id: "dog", kind: "pet", item: "dog", label: "Aso (dog)", how: "3-day streak", free: true, test: () => streak() >= 3 },
-  { id: "curly", kind: "hair", item: "hair-curly", label: "Kulot na buhok", how: "Finish 10 tasks", free: true, test: t => t.tasksDone >= 10 },
   { id: "salakot", kind: "look", item: "accessory-salakot-hat", label: "Salakot", how: "Serve your first ulam", test: t => t.meals >= 1 },
   { id: "sampaguita", kind: "look", item: "accessory-sampaguita-garland", label: "Sampaguita garland", how: "7-day streak", test: () => streak() >= 7 },
   { id: "bayong", kind: "look", item: "accessory-bayong-bag", label: "Bayong bag", how: "Save in a jar", test: t => t.saved > 0 },
   { id: "piggy", kind: "look", item: "accessory-piggy-bank", label: "Alkansya buddy", how: "Fill a jar to its goal", test: () => S.jars.some(j => j.goal > 0 && j.saved >= j.goal) },
-  { id: "rooster", kind: "pet", item: "rooster", label: "Manok (rooster)", how: "Log your first padala", test: t => t.padala >= 1 },
-  { id: "carabao", kind: "pet", item: "carabao", label: "Kalabaw", how: "30 check-ins", test: t => t.checkins >= 30 },
-  { id: "tarsier", kind: "pet", item: "tarsier", label: "Tarsier", how: "Pay off a debt", test: t => t.debtsPaid >= 1 },
   { id: "parol", kind: "look", item: "accessory-parol-lantern", label: "Parol lantern", how: "Finish a month's kubo part", test: () => monthsDone() >= 1 },
   { id: "crown", kind: "look", item: "accessory-crown", label: "Korona", how: "Finish 100 tasks", test: t => t.tasksDone >= 100 }
 ];

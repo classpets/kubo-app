@@ -13,26 +13,37 @@ const LOOKS = [
   ["outfit-barong-tagalog", "Barong"], ["outfit-filipiniana", "Filipiniana"],
   ["accessory-salakot-hat", "Salakot"], ["accessory-sampaguita-garland", "Sampaguita"], ["accessory-bayong-bag", "Bayong"], ["accessory-piggy-bank", "Alkansya buddy"], ["accessory-parol-lantern", "Parol"], ["accessory-crown", "Korona"]
 ];
+/* Hairstyles shown for each gender. The first 4 of each are free (see config.js). */
+const GENDER_HAIR = {
+  girl: ["hair-bob", "hair-ponytail", "hair-long-straight", "hair-bun", "hair-long-wavy", "hair-curly", "hijab", "none"],
+  boy: ["hair-short-tousled", "hair-short-side-swept", "hair-buzz-cut", "hair-curly", "none"]
+};
 const HAIRS = [["none", "Kalbo"], ["hair-short-tousled", "Gulo-gulo"], ["hair-bob", "Bob"], ["hair-ponytail", "Ponytail"], ["hair-buzz-cut", "Semi-kal"], ["hair-short-side-swept", "Side swept"], ["hair-bun", "Bun"], ["hair-long-straight", "Mahaba"], ["hair-long-wavy", "Wavy"], ["hair-curly", "Kulot"], ["hijab", "Hijab"]];
 const FACES = [["face-happy", "Masaya"], ["face-lashes", "Lashes"], ["face-freckles", "Pekas"], ["face-beauty-mark", "Nunal"], ["face-round-glasses", "Bilog na salamin"], ["face-square-glasses", "Square na salamin"], ["face-smiling-eyes-closed", "Ngiting pikit"]];
 const EXPRESSIONS = [["", "Same as my face"], ["face-happy", "Masaya"], ["ex-excited", "Excited"], ["ex-laughing", "Tawa"], ["ex-starry-eyed", "Starry"], ["face-calm", "Kalmado"], ["ex-stressed", "Stressed"], ["ex-sad-teary", "Malungkot"], ["ex-sleeping", "Tulog"]];
 const PETS = [["none", "Wala"], ["cat", "Pusa"], ["dog", "Aso"], ["carabao", "Kalabaw"], ["rooster", "Manok"], ["tarsier", "Tarsier"]];
-const POSES = [["", "Wala (show my outfit)"], ["pose-standing", "Nakatayo"], ["pose-waving", "Kaway"], ["pose-jumping-cheer", "Talon"], ["pose-counting-coins", "Bilang ng barya"], ["pose-carrying-box", "Buhat ng kahon"], ["pose-resting-with-tea", "Kape break"], ["pose-napping-in-hammock", "Idlip sa duyan"], ["pose-climbing-ladder-1", "Akyat hagdan"]];
-const PRESETS = [
-  ["neutral", "Kahit sino", { hair: "hair-short-tousled", look: "body", face: "face-happy" }],
-  ["boy", "Batang lalaki", { hair: "hair-short-side-swept", look: "outfit-teen-casual", face: "face-happy" }],
-  ["girl", "Batang babae", { hair: "hair-long-straight", look: "outfit-teen-casual", face: "face-lashes" }]
+const GENDERS = [
+  ["girl", "Babae", { hair: "hair-long-straight", face: "face-lashes" }],
+  ["boy", "Lalaki", { hair: "hair-short-side-swept", face: "face-happy" }]
 ];
+const gender = () => S.char.gender === "boy" ? "boy" : "girl";
+/* Pick a gender: keep the hair and face if they still fit, otherwise use that gender's starting look */
+function setGender(g) {
+  const G = GENDERS.find(x => x[0] === g) || GENDERS[0];
+  S.char.gender = G[0];
+  if (!GENDER_HAIR[G[0]].includes(S.char.hair) || !canUse("hair", S.char.hair)) S.char.hair = G[2].hair;
+  if (!S.char.face || S.char.face === GENDERS.find(x => x[0] !== G[0])[2].face) S.char.face = G[2].face;
+}
 const HATS = ["accessory-salakot-hat", "outfit-chef", "outfit-seafarer", "outfit-construction-worker"];
 
 /* Who can wear what: free list in config, earned rewards marked free, or Premium */
 function rewardFor(kind, item) { return REWARDS.find(r => r.kind === kind && r.item === item); }
 function canUse(kind, item) {
-  if (item === "none" || item === "") return true;
-  if (premium()) { const r = rewardFor(kind, item); return !r || earned(r); }
+  if (item === "none" || item === "" || kind === "expr") return true;
   const F = C.free;
-  const list = { hair: F.hair, look: F.outfits, pet: F.pets, face: F.faces, pose: F.poses || [] }[kind] || [];
+  const list = { hair: (F.hair[gender()] || []), look: F.outfits, pet: F.pets, face: F.faces }[kind] || [];
   if (list.includes(item)) return true;
+  if (premium()) { const r = rewardFor(kind, item); return !r || earned(r); }
   const r = rewardFor(kind, item); return !!(r && r.free && earned(r));
 }
 function lockReason(kind, item) {
@@ -58,11 +69,39 @@ function recolorPx(ctx, w, h, test, base, tone) {
   }
   ctx.putImageData(d, 0, 0);
 }
+/* The art has a light "sticker" outline around each piece. Stacked pieces (hair over body) show it as pale lines,
+   so peel off light, greyish pixels that touch the transparent edge, a few pixels deep. */
+function defringe(c, w, h, passes = 4) {
+  const d = c.getImageData(0, 0, w, h), p = d.data, W4 = w * 4;
+  for (let k = 0; k < passes; k++) {
+    const kill = [];
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * W4 + x * 4; if (!p[i + 3]) continue;
+      const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]);
+      if (mn < 170 || mx - mn > 50) continue;
+      if (p[i - 1] < 60 || p[i + 7] < 60 || p[i - W4 + 3] < 60 || p[i + W4 + 3] < 60) kill.push(i);
+    }
+    if (!kill.length) break; for (const i of kill) p[i + 3] = 0;
+  }
+  c.putImageData(d, 0, 0);
+}
+/* Main colour of a hairstyle (average of its darker pixels), used to fill the scalp behind the face */
+const hairTint = {};
+function hairColor(hi, n) {
+  if (hairTint[n]) return hairTint[n];
+  let r = 0, g = 0, b = 0, k = 0;
+  try {
+    const c = document.createElement("canvas"); c.width = hi.width; c.height = hi.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(hi, 0, 0);
+    const p = x.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 0; i < p.length; i += 16) { const l = p[i] + p[i + 1] + p[i + 2]; if (p[i + 3] > 200 && l > 90 && l < 420) { r += p[i]; g += p[i + 1]; b += p[i + 2]; k++; } }
+  } catch (e) { }
+  return hairTint[n] = k ? `rgb(${r / k | 0},${g / k | 0},${b / k | 0})` : "#4a2c1a";
+}
 /* Poses drawn with their own face: we only recolour the skin */
 const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-brownout-with-candle"];
 /* Every character is drawn on a frame with the same margins, so sizes match from pose to pose */
 /* Climbing poses draw the head off to the left of the body: move the head over the neck (share of head width) */
-const HEAD_SHIFT = { "pose-climbing-ladder-1": .12, "pose-climbing-ladder-2": .12 };
+const HEAD_SHIFT = { "pose-climbing-ladder-1": .22, "pose-climbing-ladder-2": .22 };
 const FRAME = { top: .3, side: .6 }; // top room fits the tallest hair (bun, ponytail) and the crown
 function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || "", o.head ? "h" : ""].join("|"); }
 /* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
@@ -81,13 +120,15 @@ async function drawChar(opts, plain) {
     // 1. figure, recoloured to the chosen skin tone
     const f1 = document.createElement("canvas"); f1.width = fi.width; f1.height = fi.height; const c1 = f1.getContext("2d", { willReadFrequently: true });
     c1.drawImage(fi, 0, 0);
+    if (!plain) defringe(c1, fi.width, fi.height);
     if (fm && fm[6] === "g") recolor(c1, fi.width, fi.height, isGrey, [218, 206, 200], tone);
     else recolor(c1, fi.width, fi.height, isPeach, [250, 202, 162], tone);
     if (fm && HEAD_SHIFT[fig]) {
       const [x0, y0, x1, y1] = fm, ecx = (x0 + x1) / 2 - 5, ecy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + 13, ry = (y1 - y0) / 2 + 7, dx = Math.round((x1 - x0) * HEAD_SHIFT[fig]);
       const head = document.createElement("canvas"); head.width = f1.width; head.height = f1.height; const hc = head.getContext("2d");
       hc.beginPath(); hc.ellipse(ecx, ecy, rx, ry, 0, 0, Math.PI * 2); hc.clip(); hc.drawImage(f1, 0, 0);
-      c1.save(); c1.beginPath(); c1.ellipse(ecx, ecy, rx, ry, 0, 0, Math.PI * 2); c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
+      // clear the old spot, a little wider on the left so the ear that stayed behind goes too
+      c1.save(); c1.beginPath(); c1.ellipse(ecx - 8, ecy, rx + 10, ry + 2, 0, 0, Math.PI * 2); c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
       c1.drawImage(head, dx, 0); fm = [x0 + dx, y0, x1 + dx, y1, ...fm.slice(4)];
     }
     ctx.drawImage(f1, padX, padTop);
@@ -100,7 +141,7 @@ async function drawChar(opts, plain) {
       const fc = await loadArt(opts.face), fmeta = M.face[opts.face] || [0, 0, fc.width, fc.height];
       const [bx0, by0, bx1, by1] = fmeta, s = headH / (by1 - by0);
       const f2 = document.createElement("canvas"); f2.width = fc.width; f2.height = fc.height; const c2 = f2.getContext("2d", { willReadFrequently: true });
-      c2.drawImage(fc, 0, 0); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone);
+      c2.drawImage(fc, 0, 0); if (!plain) defringe(c2, fc.width, fc.height); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone);
       ctx.drawImage(f2, headCx - (bx0 + bx1) / 2 * s, headCy - (by0 + by1) / 2 * s, fc.width * s, fc.height * s);
       // 3. hair: the face opening matches the face width and sits on the chin line.
       //    Long hair goes behind the body; only the part around the head is drawn in front of the face.
@@ -112,6 +153,7 @@ async function drawChar(opts, plain) {
           const top = document.createElement("canvas"); top.width = cv.width; top.height = cv.height; const tc = top.getContext("2d");
           tc.drawImage(cv, 0, 0); // figure + face so far
           ctx.clearRect(0, 0, cv.width, cv.height);
+          if (opts.hair !== "hair-buzz-cut") { ctx.fillStyle = hairColor(hi, opts.hair); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .05, headH * .47, headH * .52, 0, Math.PI, Math.PI * 2); ctx.fill(); } // scalp, so no gap shows between hairline and face
           ctx.drawImage(hi, hx, hy, hw, hh); // hair behind
           ctx.drawImage(top, 0, 0); // body and face over it
           ctx.save(); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .08, headH * .64, headH * .66, 0, 0, Math.PI * 2); ctx.clip();
@@ -148,7 +190,14 @@ async function drawChar(opts, plain) {
   }
 }
 /* Older saves kept an accessory in place of the outfit: move it to its own slot */
-function migrateChar() { if (S.char.look && S.char.look.startsWith("accessory-")) { S.char.acc = S.char.look; S.char.look = "body"; } if (S.demo && S.char.pose === "pose-waving" && !S.char.v3) { S.char.pose = ""; } S.char.v3 = 1; }
+function migrateChar() {
+  if (S.char.look && S.char.look.startsWith("accessory-")) { S.char.acc = S.char.look; S.char.look = "body"; }
+  delete S.char.pose; delete S.char.preset; // poses now only show inside the rooms
+  if (!S.char.gender) S.char.gender = GENDER_HAIR.boy.slice(0, 3).includes(S.char.hair) ? "boy" : "girl";
+  S.char.v3 = 1;
+  // Kubo used to be for OFWs only: people already set up keep their Padala and Balikbayan tabs
+  if (!S.v4) { if (S.profile.onboarded) S.profile.ofw = true; S.v4 = 1; }
+}
 /* Pick the face for the moment: auto expression from the person's day */
 function moodFace() {
   if (S.char.expr) return S.char.expr;

@@ -83,6 +83,7 @@ on("clear-demo", () => ask("Clear the sample data and start fresh?", "Clear it",
 }, true));
 
 /* ---------- first-time setup (4 short steps) ---------- */
+const OB_GOALS = [["ipon", "Mag-ipon"], ["utang", "Mabayaran ang utang"], ["bahay", "Magpagawa o mag-ayos ng bahay"], ["oras", "Ayusin ang oras ko"], ["sarili", "Alagaan ang sarili"], ["pamilya", "Makasama ang pamilya"]];
 let OB = { step: 0 };
 function onboarding() {
   const s = OB.step;
@@ -97,10 +98,14 @@ function onboarding() {
     <div class="seg langpick" role="group" aria-label="Language">${LANGS.map(([id, n]) => `<button class="${S.settings.lang === id ? "on" : ""}" data-act="set-lang" data-id="${id}">${n}</button>`).join("")}</div>
     <div class="row gap center"><button class="btn big" data-act="ob-next">Simulan natin</button><button class="btn ghost" data-act="ob-demo">Look around with sample data</button></div>`;
   if (s === 1) body = `
-    <h2>Ano'ng pangalan mo?</h2>
+    <h2>Kilalanin muna kita</h2>
     <form data-form="ob-name" class="stack">
       <label>Your name or nickname<input name="name" required maxlength="24" value="${esc(S.profile.name)}" autocomplete="given-name"></label>
       <label>Name your planner<input name="planner" maxlength="32" value="${esc(S.profile.planner)}"></label>
+      <label class="check obofw"><input type="checkbox" name="ofw" ${S.profile.ofw ? "checked" : ""}> <span><b>OFW ako</b><small>Working abroad? We'll add padala and balikbayan box tools. Not an OFW? No problem, you still build your kubo.</small></span></label>
+      <fieldset class="paydays"><legend>Ano'ng goals mo this year? Pick any.</legend>
+        ${OB_GOALS.map(([id, n]) => `<label class="chip"><input type="checkbox" name="goal" value="${id}" ${(S.profile.goals || []).includes(id) ? "checked" : ""}> ${n}</label>`).join("")}
+      </fieldset>
       <button class="btn big">Next</button>
     </form>`;
   if (s === 2) body = `
@@ -119,7 +124,7 @@ function onboarding() {
     <h2>Ito ka sa Kubo</h2>
     <div class="obchar">${charImg({}, "obcharimg")}</div>
     <div class="pickrow" role="radiogroup" aria-label="Skin tone">${TONES.map((t, i) => `<button class="swatch ${S.char.tone === i ? "on" : ""}" style="--c:rgb(${t})" data-act="ob-tone" data-i="${i}" aria-label="${TONE_NAMES[i]}"></button>`).join("")}</div>
-    <div class="pickrow">${PRESETS.map(([id, label]) => `<button class="chip ${S.char.preset === id ? "on" : ""}" data-act="ob-preset" data-id="${id}">${label}</button>`).join("")}</div>
+    <div class="pickrow">${GENDERS.map(([id, label]) => `<button class="chip ${gender() === id ? "on" : ""}" data-act="ob-gender" data-id="${id}">${label}</button>`).join("")}</div>
     <p class="muted small">You can change hair, clothes, pets and more anytime in Ako.</p>
     <button class="btn big" data-act="ob-kasama">Next</button>`;
   return `<div class="ob"><div class="obcard card">${dots}${body}</div></div>`;
@@ -127,10 +132,10 @@ function onboarding() {
 on("ob-next", () => { OB.step++; render(); });
 on("ob-kasama", () => { OB.step = 4; kasamaOpen(true); });
 on("ob-demo", () => { loadDemo(); location.hash = "home"; render(); toast("This is sample data. Clear it anytime from the bottom of any page."); });
-onForm("ob-name", d => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; OB.step = 2; save(); render(); });
+onForm("ob-name", (d, f) => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.profile.ofw = !!d.ofw; S.profile.goals = [...f.querySelectorAll("[name=goal]:checked")].map(x => x.value); OB.step = 2; save(); render(); });
 onForm("ob-money", d => { S.profile.currency = d.currency; S.profile.paydays = d.pd ? d.pd.split(",").map(Number) : []; OB.step = 3; save(); render(); });
 on("ob-tone", el => { S.char.tone = +el.dataset.i; save(); render(); });
-on("ob-preset", el => { const p = PRESETS.find(x => x[0] === el.dataset.id); Object.assign(S.char, p[2], { preset: p[0] }); if (!canUse("hair", S.char.hair)) S.char.hair = C.free.hair[0]; save(); render(); });
+on("ob-gender", el => { setGender(el.dataset.id); save(); render(); });
 on("ob-done", () => { S.profile.onboarded = true; save(); sfx("cheer"); location.hash = "home"; render(); toast(`Welcome home, ${esc(S.profile.name)}! Check in today to lay your first piece.`, "kubo-stage-1"); });
 
 /* ---------- start ---------- */
