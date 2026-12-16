@@ -19,7 +19,7 @@ VIEWS.ako = () => {
   if (akoTab === "acc") body = tile("acc", "none", "Wala", img("action-clear", ""), !c.acc) + accs.map(([id, n]) => tile("look", id, n, img(id, ""), c.acc === id)).join("") + `<p class="muted small full">Accessories go on top of any outfit or pose. Tap one to wear it, tap Wala to take it off.</p>`;
   if (akoTab === "expr") body = EXPRESSIONS.map(([id, n]) => `<button class="tile ${(c.expr || "") === id ? "on" : ""} ${!id || premium() ? "" : "locked"}" data-act="ako-expr" data-id="${id}"><span class="tart">${id ? img(id, "") : img("action-today", "")}</span><b>${n}</b>${!id || premium() ? "" : `<small>${lockIcon}Premium</small>`}</button>`).join("");
   if (akoTab === "pet") body = PETS.map(([id, n]) => tile("pet", id, n, id === "none" ? img("action-clear", "") : img(id + "-happy", ""), c.pet === id)).join("");
-  if (akoTab === "pose") body = POSES.map(([id, n]) => tile("pose", id, n, charImg({ fig: id }, "tchar"), (c.pose || "pose-waving") === id)).join("") + `<p class="muted small full">Your pose shows on the dashboard. Kubo also changes poses by itself: cheering when the kaldero is done, resting on rest days.</p>`;
+  if (akoTab === "pose") body = POSES.map(([id, n]) => tile("pose", id, n, charImg({ fig: id }, "tchar"), (c.pose || "pose-waving") === id)).join("") + `<p class="muted small full">Your pose shows on the dashboard. The rooms show you doing that room's activity, with your same face, hair, skin and accessory.</p>`;
   return `
   <div class="grid ako-grid">
     <section class="card span4 akoprev">

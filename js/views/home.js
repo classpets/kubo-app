@@ -15,7 +15,7 @@ function companionLine() {
 }
 function heroScene() {
   const stage = kuboStage(), d = today(), ts = S.tasks.filter(t => t.date === d), allDone = ts.length && ts.every(t => t.done);
-  const pose = S.restDays[d] ? "pose-resting-with-tea" : allDone ? "pose-jumping-cheer" : (canUse("pose", S.char.pose) ? S.char.pose : "pose-waving") || "pose-waving";
+  const pose = canUse("pose", S.char.pose) ? S.char.pose : "pose-waving";
   const [line, room] = companionLine();
   const n = now(), m = n.getFullYear() === C.year ? n.getMonth() : null;
   return `<div class="hero">
@@ -25,7 +25,7 @@ function heroScene() {
       ${img("field-cut", "field", "")}
       ${img("lupa-wide", "lupa", "")}
       ${img("kubo-lot-" + stage, "kubo", `Your kubo, stage ${stage} of 8`)}
-      <div class="companion">${charImg({ fig: pose, mood: true }, "comp")}</div>
+      <div class="companion">${charImg({ fig: pose }, "comp")}</div>
       ${petImg("pet")}
     </div>
     <div class="bubble">${esc(line)}${room ? ` <button class="link" data-act="go" data-to="${room}">Tara</button>` : ""}</div>

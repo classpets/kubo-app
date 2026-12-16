@@ -15,7 +15,7 @@ const LOOKS = [
 ];
 const HAIRS = [["none", "Kalbo"], ["hair-short-tousled", "Gulo-gulo"], ["hair-bob", "Bob"], ["hair-ponytail", "Ponytail"], ["hair-buzz-cut", "Semi-kal"], ["hair-short-side-swept", "Side swept"], ["hair-bun", "Bun"], ["hair-long-straight", "Mahaba"], ["hair-long-wavy", "Wavy"], ["hair-curly", "Kulot"], ["hijab", "Hijab"]];
 const FACES = [["face-happy", "Masaya"], ["face-lashes", "Lashes"], ["face-freckles", "Pekas"], ["face-beauty-mark", "Nunal"], ["face-round-glasses", "Bilog na salamin"], ["face-square-glasses", "Square na salamin"], ["face-smiling-eyes-closed", "Ngiting pikit"]];
-const EXPRESSIONS = [["", "Auto (follows your day)"], ["face-happy", "Masaya"], ["ex-excited", "Excited"], ["ex-laughing", "Tawa"], ["ex-starry-eyed", "Starry"], ["face-calm", "Kalmado"], ["ex-stressed", "Stressed"], ["ex-sad-teary", "Malungkot"], ["ex-sleeping", "Tulog"]];
+const EXPRESSIONS = [["", "Same as my face"], ["face-happy", "Masaya"], ["ex-excited", "Excited"], ["ex-laughing", "Tawa"], ["ex-starry-eyed", "Starry"], ["face-calm", "Kalmado"], ["ex-stressed", "Stressed"], ["ex-sad-teary", "Malungkot"], ["ex-sleeping", "Tulog"]];
 const PETS = [["none", "Wala"], ["cat", "Pusa"], ["dog", "Aso"], ["carabao", "Kalabaw"], ["rooster", "Manok"], ["tarsier", "Tarsier"]];
 const POSES = [["pose-standing", "Nakatayo"], ["pose-waving", "Kaway"], ["pose-jumping-cheer", "Talon"], ["pose-counting-coins", "Bilang ng barya"], ["pose-carrying-box", "Buhat ng kahon"], ["pose-resting-with-tea", "Kape break"], ["pose-napping-in-hammock", "Idlip sa duyan"], ["pose-climbing-ladder-1", "Akyat hagdan"]];
 const PRESETS = [
