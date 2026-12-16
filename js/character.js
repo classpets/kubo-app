@@ -61,7 +61,7 @@ function recolorPx(ctx, w, h, test, base, tone) {
 /* Poses drawn with their own face: we only recolour the skin */
 const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-brownout-with-candle"];
 /* Every character is drawn on a frame with the same margins, so sizes match from pose to pose */
-const FRAME = { top: .2, side: .6 };
+const FRAME = { top: .3, side: .6 }; // top room fits the tallest hair (bun, ponytail) and the crown
 function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || "", o.head ? "h" : ""].join("|"); }
 /* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
 async function drawChar(opts, plain) {
@@ -139,7 +139,7 @@ async function drawChar(opts, plain) {
   }
 }
 /* Older saves kept an accessory in place of the outfit: move it to its own slot */
-function migrateChar() { if (S.char.look && S.char.look.startsWith("accessory-")) { S.char.acc = S.char.look; S.char.look = "body"; } }
+function migrateChar() { if (S.char.look && S.char.look.startsWith("accessory-")) { S.char.acc = S.char.look; S.char.look = "body"; } if (S.demo && S.char.pose === "pose-waving" && !S.char.v3) { S.char.pose = ""; } S.char.v3 = 1; }
 /* Pick the face for the moment: auto expression from the person's day */
 function moodFace() {
   if (S.char.expr) return S.char.expr;
