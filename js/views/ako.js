@@ -19,11 +19,11 @@ VIEWS.ako = () => {
   if (akoTab === "acc") body = tile("acc", "none", "Wala", img("action-clear", ""), !c.acc) + accs.map(([id, n]) => tile("look", id, n, img(id, ""), c.acc === id)).join("") + `<p class="muted small full">Accessories go on top of any outfit or pose. Tap one to wear it, tap Wala to take it off.</p>`;
   if (akoTab === "expr") body = EXPRESSIONS.map(([id, n]) => `<button class="tile ${(c.expr || "") === id ? "on" : ""} ${!id || premium() ? "" : "locked"}" data-act="ako-expr" data-id="${id}"><span class="tart">${id ? img(id, "") : img("action-today", "")}</span><b>${n}</b>${!id || premium() ? "" : `<small>${lockIcon}Premium</small>`}</button>`).join("");
   if (akoTab === "pet") body = PETS.map(([id, n]) => tile("pet", id, n, id === "none" ? img("action-clear", "") : img(id + "-happy", ""), c.pet === id)).join("");
-  if (akoTab === "pose") body = POSES.map(([id, n]) => tile("pose", id, n, charImg({ fig: id }, "tchar"), (c.pose || "pose-waving") === id)).join("") + `<p class="muted small full">Your pose shows on the dashboard. The rooms show you doing that room's activity, with your same face, hair, skin and accessory.</p>`;
+  if (akoTab === "pose") body = POSES.map(([id, n]) => tile("pose", id, n, charImg(id ? { fig: id } : {}, "tchar"), (c.pose || "") === id)).join("") + `<p class="muted small full">Your pose shows on the dashboard. Pick Wala to show your outfit there instead. The rooms show you doing that room's activity, with your same face, hair, skin and accessory.</p>`;
   return `
   <div class="grid ako-grid">
     <section class="card span4 akoprev">
-      <div class="stage">${img(isNight() ? "sky-night" : "sky-day", "sky", "")}${charImg(akoTab === "pose" ? { fig: canUse("pose", c.pose) ? c.pose : "pose-waving" } : {}, "bigchar")}${petImg("pet")}</div>
+      <div class="stage">${img(isNight() ? "sky-night" : "sky-day", "sky", "")}${charImg(akoTab === "pose" && c.pose && canUse("pose", c.pose) ? { fig: c.pose } : {}, "bigchar")}${petImg("pet")}</div>
       <h1>${esc(S.profile.name || "Ako")}</h1>
       <p class="muted">${TONE_NAMES[c.tone]} · ${(HAIRS.find(h => h[0] === c.hair) || ["", "—"])[1]} · ${(LOOKS.find(l => l[0] === c.look) || ["", "Pambahay"])[1]}${c.acc ? " · " + (LOOKS.find(l => l[0] === c.acc) || ["", ""])[1] : ""}</p>
       ${premium() ? "" : `<p class="muted small">${lockIcon} Free: all skin tones, 3 hairstyles, 2 outfits and the cat. Earn rewards in Hagdan, or go Premium for everything.</p>`}

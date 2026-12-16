@@ -17,7 +17,7 @@ const HAIRS = [["none", "Kalbo"], ["hair-short-tousled", "Gulo-gulo"], ["hair-bo
 const FACES = [["face-happy", "Masaya"], ["face-lashes", "Lashes"], ["face-freckles", "Pekas"], ["face-beauty-mark", "Nunal"], ["face-round-glasses", "Bilog na salamin"], ["face-square-glasses", "Square na salamin"], ["face-smiling-eyes-closed", "Ngiting pikit"]];
 const EXPRESSIONS = [["", "Same as my face"], ["face-happy", "Masaya"], ["ex-excited", "Excited"], ["ex-laughing", "Tawa"], ["ex-starry-eyed", "Starry"], ["face-calm", "Kalmado"], ["ex-stressed", "Stressed"], ["ex-sad-teary", "Malungkot"], ["ex-sleeping", "Tulog"]];
 const PETS = [["none", "Wala"], ["cat", "Pusa"], ["dog", "Aso"], ["carabao", "Kalabaw"], ["rooster", "Manok"], ["tarsier", "Tarsier"]];
-const POSES = [["pose-standing", "Nakatayo"], ["pose-waving", "Kaway"], ["pose-jumping-cheer", "Talon"], ["pose-counting-coins", "Bilang ng barya"], ["pose-carrying-box", "Buhat ng kahon"], ["pose-resting-with-tea", "Kape break"], ["pose-napping-in-hammock", "Idlip sa duyan"], ["pose-climbing-ladder-1", "Akyat hagdan"]];
+const POSES = [["", "Wala (show my outfit)"], ["pose-standing", "Nakatayo"], ["pose-waving", "Kaway"], ["pose-jumping-cheer", "Talon"], ["pose-counting-coins", "Bilang ng barya"], ["pose-carrying-box", "Buhat ng kahon"], ["pose-resting-with-tea", "Kape break"], ["pose-napping-in-hammock", "Idlip sa duyan"], ["pose-climbing-ladder-1", "Akyat hagdan"]];
 const PRESETS = [
   ["neutral", "Kahit sino", { hair: "hair-short-tousled", look: "body", face: "face-happy" }],
   ["boy", "Batang lalaki", { hair: "hair-short-side-swept", look: "outfit-teen-casual", face: "face-happy" }],
@@ -62,7 +62,7 @@ function recolorPx(ctx, w, h, test, base, tone) {
 const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-brownout-with-candle"];
 /* Every character is drawn on a frame with the same margins, so sizes match from pose to pose */
 const FRAME = { top: .2, side: .6 };
-function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || ""].join("|"); }
+function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || "", o.head ? "h" : ""].join("|"); }
 /* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
 async function drawChar(opts, plain) {
   const key = charKey(opts) + (plain ? "|p" : "");
@@ -74,7 +74,7 @@ async function drawChar(opts, plain) {
   try {
     const fi = await loadArt(fig);
     const padTop = Math.round(fi.height * FRAME.top), padX = Math.round(fi.width * FRAME.side);
-    let cv = document.createElement("canvas"); cv.width = fi.width + padX * 2; cv.height = fi.height + padTop;
+    let cv = document.createElement("canvas"), headBox = null; cv.width = fi.width + padX * 2; cv.height = fi.height + padTop;
     const ctx = cv.getContext("2d", { willReadFrequently: true });
     // 1. figure, recoloured to the chosen skin tone
     const f1 = document.createElement("canvas"); f1.width = fi.width; f1.height = fi.height; const c1 = f1.getContext("2d", { willReadFrequently: true });
@@ -86,6 +86,7 @@ async function drawChar(opts, plain) {
       // the head: interior of the head shape, ears left out. Hats cut the top, so width sets the size too.
       const [hx0, hy0, hx1, hy1] = fm;
       const headH = Math.max(hy1 - hy0, (hx1 - hx0) / 0.95), headCx = padX + (hx0 + hx1) / 2, headCy = padTop + hy1 - headH / 2;
+      headBox = { headH, headCx, headCy };
       // 2. face: its round shape is fitted to the head
       const fc = await loadArt(opts.face), fmeta = M.face[opts.face] || [0, 0, fc.width, fc.height];
       const [bx0, by0, bx1, by1] = fmeta, s = headH / (by1 - by0);
@@ -116,6 +117,11 @@ async function drawChar(opts, plain) {
         ctx.drawImage(ai, headCx - aCx * s3, headCy - aCy * s3, ai.width * s3, ai.height * s3);
       }
     }
+    // small round pictures (menu, top bar): a square around the head, face in the middle
+    if (opts.head && headBox) {
+      const side = Math.round(headBox.headH * 1.75), t = document.createElement("canvas"); t.width = t.height = side;
+      t.getContext("2d").drawImage(cv, headBox.headCx - side / 2, headBox.headCy - side * .47, side, side, 0, 0, side, side); cv = t;
+    } else
     // trim empty side margins evenly so the figure stays centred
     try {
       const d = ctx.getImageData(0, 0, cv.width, cv.height).data, w = cv.width; let minX = w, maxX = 0;
@@ -147,7 +153,7 @@ function moodFace() {
 function charImg(opts = {}, cls = "char", alt = "Your Kubo character") {
   /* The face you chose shows everywhere. Only the dashboard companion (opts.mood) changes face with your day,
      and only while Expression is set to Auto. */
-  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: opts.acc ?? (S.char.acc && canUse("look", S.char.acc) ? S.char.acc : "") };
+  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: opts.acc ?? (S.char.acc && canUse("look", S.char.acc) ? S.char.acc : ""), head: !!opts.head };
   if (!canUse("look", o.fig) && !/^pose-/.test(o.fig)) o.fig = "body";
   const id = "c" + uid(), hit = charCache[charKey(o)];
   if (typeof hit === "string") return `<img id="${id}" class="${cls} ready" alt="${esc(alt)}" src="${hit}">`;
