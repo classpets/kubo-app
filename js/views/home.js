@@ -64,12 +64,12 @@ VIEWS.home = () => {
     </section>
     <section class="card span4">
       <div class="cardhead"><h2>Sala</h2><button class="btn xs" data-act="ev-new" data-d="${d}">${img("action-add", "bi")} Event</button></div>
-      <ul class="evlist compact">${upcoming.map(e => `<li style="--c:${e.color}"><div><b>${esc(e.title)}</b><small>${e.date === d ? "Today" : shortDate(e.date)}${e.time ? " · " + fmtTime(e.time) : ""}${e.place ? " · " + esc(e.place) : ""}</small></div></li>`).join("") || `<li class="empty">Walang paparating na lakad.</li>`}</ul>
+      <ul class="evlist compact">${upcoming.map(e => `<li style="--c:${col(e.color)}"><div><b>${esc(e.title)}</b><small>${e.date === d ? "Today" : shortDate(e.date)}${e.time ? " · " + fmtTime(e.time) : ""}${e.place ? " · " + esc(e.place) : ""}</small></div></li>`).join("") || `<li class="empty">Walang paparating na lakad.</li>`}</ul>
       ${HOLIDAYS[d] ? `<p class="holtag">${img("deco-banderitas", "")} ${esc(HOLIDAYS[d])}</p>` : ""}
     </section>
     <section class="card span4">
       <div class="cardhead"><h2>Kwarto</h2><button class="link" data-act="go" data-to="kwarto">Open</button></div>
-      <ul class="checks">${S.habits.map(h => `<li style="--c:${h.color}"><button class="tick sm" role="checkbox" aria-checked="${habitDone(h, d)}" data-act="habit-tick" data-id="${h.id}" data-d="${d}">${habitDone(h, d) ? img("action-done", "") : ""}</button><span>${esc(h.name)}</span><small>${habitStreak(h)}🔥</small></li>`).join("") || `<li class="empty">Add a habit in the Kwarto.</li>`}</ul>
+      <ul class="checks">${S.habits.map(h => `<li style="--c:${col(h.color)}"><button class="tick sm" role="checkbox" aria-checked="${habitDone(h, d)}" data-act="habit-tick" data-id="${h.id}" data-d="${d}">${habitDone(h, d) ? img("action-done", "") : ""}</button>${u(h.name)}<small>${habitStreak(h)}🔥</small></li>`).join("") || `<li class="empty">Add a habit in the Kwarto.</li>`}</ul>
       <div class="waterline"><span>Tubig</span><div class="drops">${[...Array(S.settings.waterGoal)].map((_, i) => `<button class="drop ${i < w ? "on" : ""}" data-act="water" data-n="${i + 1}" aria-label="${i + 1} glasses"></button>`).join("")}</div></div>
     </section>
     <section class="card span6">

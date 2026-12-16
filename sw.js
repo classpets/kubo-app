@@ -1,5 +1,5 @@
 /* Kubo 2027 offline support. Bump VERSION every time you upload new files. */
-const VERSION = "kubo-2027-v2-2";
+const VERSION = "kubo-2027-v2-3";
 const CORE = ["./", "index.html", "manifest.json", "css/kubo.css",
   "js/config.js", "js/art-meta.js", "js/core.js", "js/audio.js", "js/lang-en.js", "js/i18n.js", "js/kasama.js", "js/character.js", "js/demo.js", "js/app.js",
   "js/views/kusina.js", "js/views/sala.js", "js/views/kwarto.js", "js/views/baul.js", "js/views/home.js", "js/views/hagdan.js", "js/views/ako.js", "js/views/settings.js",

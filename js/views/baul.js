@@ -113,7 +113,7 @@ const TABS = {
     return `<div class="cardhead pad"><h2>Mga alkansya</h2><button class="btn sm" data-act="jar-new">${img("action-add", "bi")} New jar</button></div>
     ${limit ? `<p class="muted small">${lockIcon} Free plan has ${C.free.jars} jar. Premium gives unlimited jars.</p>` : ""}
     <div class="jars">${S.jars.map(j => `<section class="card jar big">
-      <div class="jarart">${img(ALK[jarStage(j) - 1], "alk", "")}${img("jar-" + (j.color || "green"), "jarc", "")}</div>
+      <div class="jarart">${img(ALK[jarStage(j) - 1], "alk", "")}${img("jar-" + (JAR_COLORS.includes(j.color) ? j.color : "green"), "jarc", "")}</div>
       <h3>${esc(j.name)}</h3><p class="big">${money(j.saved)}<small> / ${money(j.goal)}</small></p>${fx(j.saved)}
       <div class="bar"><i style="width:${pct(j.saved, j.goal)}%"></i></div>
       <p class="muted small">${j.goal > j.saved ? `${money(j.goal - j.saved)} to go` : j.broken ? "Nabasag na! Enjoy mo." : "Puno na! 🎉"}</p>
@@ -171,7 +171,7 @@ const TABS = {
     <div class="grid">${S.boxes.map(b => { const items = b.items || [], done = items.filter(i => i.done).length, spent = sum(items.filter(i => i.done).map(i => i.cost)), full = items.length && done === items.length; const art = b.shipped ? "balikbayan-3-shaking" : full ? "balikbayan-2-sealed" : "balikbayan-1-open-packing"; return `<section class="card span6 box">
       <div class="row gap">${img(art, "boxart", "")}<div><h3>${esc(b.name)}</h3><p class="muted small">${b.target ? "Target: " + shortDate(b.target) + " · " : ""}${done}/${items.length} items · ${money(spent)} / ${money(b.budget || 0)}</p><div class="bar"><i style="width:${pct(done, items.length)}%"></i></div>
       <p class="bst">${b.shipped ? "Naipadala na! 📦✈️" : full ? "Sealed na, ready to ship" : "Nag-iimpake pa"}</p></div></div>
-      <ul class="checks">${items.map(i => `<li><button class="tick sm" role="checkbox" aria-checked="${!!i.done}" data-act="box-tick" data-b="${b.id}" data-id="${i.id}">${i.done ? img("action-done", "") : ""}</button><span>${esc(i.t)}</span><small>${i.cost ? money(i.cost) : ""}</small><button class="del" data-act="box-idel" data-b="${b.id}" data-id="${i.id}" aria-label="Remove">×</button></li>`).join("")}</ul>
+      <ul class="checks">${items.map(i => `<li><button class="tick sm" role="checkbox" aria-checked="${!!i.done}" data-act="box-tick" data-b="${b.id}" data-id="${i.id}">${i.done ? img("action-done", "") : ""}</button>${u(i.t)}<small>${i.cost ? money(i.cost) : ""}</small><button class="del" data-act="box-idel" data-b="${b.id}" data-id="${i.id}" aria-label="Remove">×</button></li>`).join("")}</ul>
       <form class="addrow sm" data-form="box-item"><input type="hidden" name="b" value="${b.id}"><input name="t" placeholder="Item (e.g. Spam, chocolates)" required maxlength="50" aria-label="Item"><input name="cost" type="number" min="0" step="0.01" placeholder="Cost" aria-label="Cost"><button class="btn icon sm" aria-label="Add">${img("action-add", "")}</button></form>
       <div class="row gap">${full && !b.shipped ? `<button class="btn sm gold" data-act="box-ship" data-id="${b.id}">Ipadala na!</button>` : ""}<button class="link" data-act="box-del" data-id="${b.id}">Delete box</button></div>
     </section>`; }).join("") || `<div class="card span12 empty">${img("balikbayan-1-open-packing", "")}<span>Planning a box for home? Start one here.</span></div>`}</div>`;
@@ -212,7 +212,7 @@ on("btab", el => { baulTab = el.dataset.t; if (route !== "baul") go("baul"); els
 on("bmonth", el => { const d = toDate(curYM() + "-01"); d.setMonth(d.getMonth() + +el.dataset.n); baulMonth = ym(d); refresh(); });
 onForm("money-add", d => {
   const amt = Math.abs(parseFloat(d.amount)); if (!amt) return;
-  const type = IN_CATS.includes(d.cat) && d.type === "out" ? "in" : d.type;
+  const type = IN_CATS.includes(d.cat) && !OUT_CATS.includes(d.cat) && d.type === "out" ? "in" : d.type;
   S.money.push({ id: uid(), type, amount: amt, cat: d.cat, note: d.note.trim(), date: d.date || today(), at: Date.now() });
   save(); sfx(type === "in" ? "coin" : "pop"); refresh(); toast(type === "in" ? `+${money(amt)} kita` : `−${money(amt)} gastos`, type === "in" ? "money-income-up" : "money-expense-down");
 });
@@ -276,13 +276,14 @@ onForm("debt-pay", (d, f) => {
 on("debt-del", el => ask("Delete this debt and its payments?", "Delete", () => { S.debts = S.debts.filter(x => x.id !== el.dataset.id); save(); refresh(); }, true));
 onForm("padala-add", (d, f) => {
   const amt = Math.abs(parseFloat(d.amount)) || 0; if (!amt) return;
-  S.padala.push({ id: uid(), to: d.to.trim(), amount: amt, via: d.via, date: d.date || today(), note: d.note.trim() });
-  S.money.push({ id: uid(), type: "out", amount: amt, cat: "Padala", note: "Padala kay " + d.to.trim(), date: d.date || today(), at: Date.now() });
+  const pid = uid();
+  S.padala.push({ id: pid, to: d.to.trim(), amount: amt, via: d.via, date: d.date || today(), note: d.note.trim() });
+  S.money.push({ id: uid(), type: "out", amount: amt, cat: "Padala", note: "Padala kay " + d.to.trim(), date: d.date || today(), at: Date.now(), padala: pid });
   save(); sfx("cheer");
   const fl = $("#flyer"); fl.innerHTML = img("airmail-letter-2-flying", "", ""); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
   checkBadges(); refresh(); toast(`Naipadala kay ${esc(d.to)}: ${money(amt)}. Ingat sa biyahe, sulat!`, "airmail-letter-3-flying-away");
 });
-on("padala-del", el => { S.padala = S.padala.filter(p => p.id !== el.dataset.id); save(); refresh(); });
+on("padala-del", el => { S.padala = S.padala.filter(p => p.id !== el.dataset.id); S.money = S.money.filter(m => m.padala !== el.dataset.id); save(); refresh(); });
 on("box-new", () => modal(`<h2>Bagong balikbayan box</h2><form class="stack" data-form="box-save"><label>Name<input name="name" required maxlength="40" placeholder="e.g. Pasko box para sa pamilya"></label><div class="row2"><label>Budget<input name="budget" type="number" min="0" step="0.01"></label><label>Target ship date<input name="target" type="date"></label></div><button class="btn">Save</button></form>`));
 onForm("box-save", d => { S.boxes.push({ id: uid(), name: d.name.trim(), budget: parseFloat(d.budget) || 0, target: d.target, items: [] }); save(); closeModal(); refresh(); });
 onForm("box-item", d => { const b = S.boxes.find(x => x.id === d.b); b.items.push({ id: uid(), t: d.t.trim(), cost: parseFloat(d.cost) || 0, done: false }); save(); refresh(); });

@@ -112,7 +112,7 @@ function ksApply() {
     const goal = { id: g, at: today() };
     if (g === "ipon" && a.amt) {
       let jar = S.jars.find(j => j.name === a.what);
-      if (!jar && (premium() || S.jars.length < C.free.jars)) { jar = { id: uid(), name: a.what, goal: +a.amt, saved: 0, color: "#4C9A5C" }; S.jars.push(jar); }
+      if (!jar && (premium() || S.jars.length < C.free.jars)) { jar = { id: uid(), name: a.what, goal: +a.amt, saved: 0, color: "green" }; S.jars.push(jar); }
       else if (!jar && S.jars.length) { jar = S.jars[0]; }
       Object.assign(goal, { jar: jar && jar.id, amt: +a.amt, by: +a.by, what: a.what, perM: Math.ceil(a.amt / monthsUntil(+a.by)) });
     }

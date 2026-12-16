@@ -28,7 +28,7 @@ function shell() {
   </aside>
   <header class="top">
     <a class="brand-m" href="#home">${img("logo-side", "brandimg", "Kubo")}</a>
-    <div class="hello"><b>${greet()}${S.profile.name ? ", " + esc(S.profile.name) : ""}!</b><small>${niceDate(today())} · ${esc(S.profile.planner)}</small></div>
+    <div class="hello"><b>${greet()}${S.profile.name ? ", " + esc(S.profile.name) : ""}!</b><small>${niceDate(today())} · ${u(S.profile.planner)}</small></div>
     <div class="top-actions">
       <button class="iconbtn" data-act="toggle-mode" aria-label="Switch day or night">${img(isNight() ? "deco-moon" : "deco-sun", "")}</button>
       <button class="iconbtn music ${musicPlaying() ? "on" : ""}" data-act="toggle-music" aria-label="Music ${S.settings.music ? "on" : "off"}"><span>${S.settings.music ? "♫" : "♪"}</span></button>
@@ -55,7 +55,7 @@ function applyLook() {
 function render() {
   applyLook();
   document.body.dataset.route = route;
-  if (!S.profile.onboarded && !params.has("demo")) { $("#app").innerHTML = onboarding(); return; }
+  if (!S.profile.onboarded && !S.demo) { $("#app").innerHTML = onboarding(); return; }
   const y = scrollY;
   $("#app").innerHTML = shell();
   if (AFTER[route]) AFTER[route]();
@@ -78,8 +78,8 @@ on("toggle-mode", () => {
   S.settings.mode = isNight() ? "day" : "night"; save(); refresh();
 });
 on("clear-demo", () => ask("Clear the sample data and start fresh?", "Clear it", () => {
-  const keep = { profile: S.profile, settings: S.settings, plan: S.plan, char: S.char };
-  S = deepMerge(fresh(), keep); S.demo = false; S.profile.onboarded = false; saveNow(); render(); toast("Sample data cleared. Simulan na natin!");
+  const keep = { settings: S.settings, plan: S.plan };
+  S = deepMerge(fresh(), keep); OB.step = 0; S.demo = false; S.profile.onboarded = false; saveNow(); render(); toast("Sample data cleared. Simulan na natin!");
 }, true));
 
 /* ---------- first-time setup (4 short steps) ---------- */
@@ -135,7 +135,8 @@ on("ob-done", () => { S.profile.onboarded = true; save(); sfx("cheer"); location
 
 /* ---------- start ---------- */
 loadState();
-if (params.has("demo") && !S.demo) loadDemo();
+/* ?demo shows sample data only to someone new, so a shared link can never wipe a real planner */
+if (params.has("demo") && !S.demo && !S.profile.onboarded) loadDemo();
 /* Test switches for screenshots, only on your own laptop (localhost) */
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 if (LOCAL && params.has("premium")) S.plan.tier = "pro";

@@ -24,7 +24,7 @@ VIEWS.hagdan = () => {
   <div class="grid hagdan-grid">
     ${goalsCard()}
     <div class="stat span3">${img("action-today", "")}<small>Streak</small><b>${streak()} araw</b></div>
-    <div class="stat span3">${img("action-done", "")}<small>Check-ins</small><b>${t.checkins + Object.keys(S.restDays).length}</b></div>
+    <div class="stat span3">${img("action-done", "")}<small>Check-ins</small><b>${Object.keys({ ...S.checkins, ...S.restDays }).length}</b></div>
     <div class="stat span3">${img("nav-kitchen-pot", "")}<small>Tasks tapos</small><b>${t.tasksDone}</b></div>
     <div class="stat span3">${img("money-piggy-bank", "")}<small>Naipon</small><b>${money(t.saved)}</b></div>
     <section class="card span7">

@@ -9,6 +9,8 @@ const catOf = id => CATS.find(c => c[0] === id) || CATS[4];
 let kDay = null;
 
 const tasksOn = d => S.tasks.filter(t => t.date === d).sort((a, b) => (a.done - b.done) || ((b.star ? 1 : 0) - (a.star ? 1 : 0)) || (a.at || 0) - (b.at || 0));
+/* The ulam is served only while every task that day is done */
+function syncMeal(d) { const ts = S.tasks.filter(t => t.date === d); if (ts.length && ts.every(t => t.done)) S.meals[d] = S.meals[d] || ulamOf(d)[0]; else delete S.meals[d]; }
 const leftovers = () => S.tasks.filter(t => !t.done && t.date < today());
 function ulamOf(d) { const n = Math.floor(toDate(d).getTime() / 864e5); return DISH[((n % DISH.length) + DISH.length) % DISH.length]; }
 function potStage(d) {
@@ -95,7 +97,7 @@ onForm("task-add", (d, f) => {
   const title = (d.title || "").trim(); if (!title) return;
   if (!premium() && S.tasks.filter(t => t.date === d.date).length >= C.free.tasksPerDay) return upsell("More than " + C.free.tasksPerDay + " tasks a day");
   S.tasks.push({ id: uid(), title, date: d.date || today(), cat: d.cat || "iba", time: d.time || "", done: false, at: Date.now() });
-  save(); sfx("pop"); refresh(); const inp = $('form[data-form="task-add"] input[name=title]'); if (inp) inp.focus();
+  syncMeal(d.date || today()); save(); sfx("pop"); refresh(); const inp = $('form[data-form="task-add"] input[name=title]'); if (inp) inp.focus();
 });
 function toggleTask(id, el) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
@@ -116,12 +118,13 @@ function toggleTask(id, el) {
 }
 on("task-toggle", el => toggleTask(el.dataset.id, el));
 on("task-star", el => { const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.star = !t.star; save(); refresh(); } });
-on("task-del", el => { const i = S.tasks.findIndex(x => x.id === el.dataset.id); if (i >= 0) { const t = S.tasks.splice(i, 1)[0]; save(); refresh(); toast(`Deleted “${esc(t.title)}”. <button class="link" data-act="task-undo">Undo</button>`); lastDeleted = t; } });
+on("task-del", el => { const i = S.tasks.findIndex(x => x.id === el.dataset.id); if (i >= 0) { const t = S.tasks.splice(i, 1)[0]; syncMeal(t.date); save(); refresh(); toast(`Deleted “${esc(t.title)}”. <button class="link" data-act="task-undo">Undo</button>`); lastDeleted = t; } });
 let lastDeleted = null;
-on("task-undo", () => { if (lastDeleted) { S.tasks.push(lastDeleted); lastDeleted = null; save(); refresh(); } });
-on("task-move", el => { const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.date = today(); save(); refresh(); toast("Moved to today"); } });
+on("task-undo", () => { if (lastDeleted) { S.tasks.push(lastDeleted); syncMeal(lastDeleted.date); lastDeleted = null; save(); refresh(); } });
+on("task-move", el => { const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { const was = t.date; t.date = today(); syncMeal(was); syncMeal(t.date); save(); refresh(); toast("Moved to today"); } });
 on("rest-toggle", () => {
   const d = kDay || today();
+  if (!S.restDays[d] && d > today()) return toast("Rest days count as check-ins, so you can only mark today or a past day.");
   if (S.restDays[d]) delete S.restDays[d]; else { S.restDays[d] = true; toast("Rest day. Pahinga ka muna, deserve mo yan.", "duyan-hammock"); }
   save(); checkBadges(); refresh();
 });

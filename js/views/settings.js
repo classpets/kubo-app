@@ -90,7 +90,7 @@ VIEWS.settings = () => {
     </section>
   </div>`;
 };
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.0.1";
 onForm("set-profile", d => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.settings.waterGoal = clamp(parseInt(d.waterGoal) || 8, 4, 16); save(); refresh(); toast("Saved."); });
 on("set-toggle", el => {
   const path = el.dataset.k.split("."), last = path.pop(), o = path.reduce((x, k) => x[k], S.settings);
@@ -109,7 +109,7 @@ on("notif-ask", () => Notification.requestPermission().then(() => refresh()));
 on("backup", () => { download(backupName(), backupBlob()); S.settings.lastBackup = new Date().toISOString(); save(); refresh(); toast("Backup downloaded. Keep it somewhere safe, like Google Drive or iCloud.", "notif-backup"); });
 on("backup-share", async () => {
   const file = new File([backupBlob()], backupName(), { type: "application/json" });
-  try { if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "My Kubo backup" }); S.settings.lastBackup = new Date().toISOString(); save(); refresh(); } else { download(backupName(), backupBlob()); } } catch (e) {}
+  try { if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "My Kubo backup" }); S.settings.lastBackup = new Date().toISOString(); save(); refresh(); } else { ACT.backup(); } } catch (e) {}
 });
 on("restore", el => {
   const f = el.files[0]; if (!f) return;
@@ -119,7 +119,7 @@ on("restore", el => {
     if (!data) return toast("That file isn't a Kubo backup.");
     ask(`Replace everything on this device with the backup from ${j.exported ? new Date(j.exported).toLocaleDateString() : "this file"}?`, "Restore", () => {
       const keepPlan = premium() && !(data.plan && RANK[data.plan.tier] >= 1) ? S.plan : null;
-      S = deepMerge(fresh(), data); if (keepPlan) S.plan = keepPlan; S.profile.onboarded = true; saveNow(); render(); toast("Restored! Welcome back sa Kubo mo.", "action-move-in");
+      S = deepMerge(fresh(), data); checkPlan(); if (keepPlan && !premium()) S.plan = keepPlan; S.profile.onboarded = true; saveNow(); render(); toast("Restored! Welcome back sa Kubo mo.", "action-move-in");
     });
   });
   el.value = "";

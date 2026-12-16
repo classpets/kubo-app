@@ -41,13 +41,19 @@ function icsEvent(e) {
   lines.push("END:VEVENT"); return lines.join("\r\n");
 }
 const icsWrap = body => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Kubo 2027//EN\r\nCALSCALE:GREGORIAN\r\n${body}\r\nEND:VCALENDAR\r\n`;
+/* Google exports timed events in UTC (ending in Z): turn those into this device's local time */
+function icsTime(v) {
+  const date = `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}`;
+  if (v.length < 13) return { date, time: "" };
+  if (/Z$/.test(v)) { const d = new Date(Date.UTC(+v.slice(0, 4), +v.slice(4, 6) - 1, +v.slice(6, 8), +v.slice(9, 11), +v.slice(11, 13))); return { date: iso(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; }
+  return { date, time: `${v.slice(9, 11)}:${v.slice(11, 13)}` };
+}
 function parseICS(text) {
   const out = [], unf = text.replace(/\r?\n[ \t]/g, "");
   for (const block of unf.split("BEGIN:VEVENT").slice(1)) {
     const get = k => { const m = block.match(new RegExp("^" + k + "[^:\\n]*:(.*)$", "m")); return m ? m[1].trim().replace(/\\n/g, "\n").replace(/\\([,;\\])/g, "$1") : ""; };
     const st = get("DTSTART"); if (!st) continue;
-    const date = `${st.slice(0, 4)}-${st.slice(4, 6)}-${st.slice(6, 8)}`, time = st.length >= 13 ? `${st.slice(9, 11)}:${st.slice(11, 13)}` : "";
-    const en = get("DTEND"), end = en.length >= 13 ? `${en.slice(9, 11)}:${en.slice(11, 13)}` : "";
+    const s = icsTime(st), en = get("DTEND"), date = s.date, time = s.time, end = en.length >= 13 ? icsTime(en).time : "";
     out.push({ id: uid(), title: get("SUMMARY") || "Event", date, time, end, place: get("LOCATION"), note: get("DESCRIPTION"), color: "#3F6FC4" });
   }
   return out;
@@ -62,7 +68,7 @@ function monthGrid(y, m) {
     cells += `<button class="dcell ${ds === t ? "today" : ""} ${ds === salaDay ? "sel" : ""} ${hol ? "hol" : ""} ${checkedIn(ds) ? "ci" : ""}" data-act="sala-day" data-d="${ds}" aria-label="${niceDate(ds)}: ${evs.length} events${hol ? ", " + hol : ""}">
       <span class="dn">${d}</span>
       ${hol ? `<span class="holname">${esc(hol)}</span>` : ""}
-      <span class="evs">${evs.slice(0, 3).map(e => `<i style="--c:${e.color || "#3F6FC4"}">${esc(e.title)}</i>`).join("")}${evs.length > 3 ? `<i class="more">+${evs.length - 3}</i>` : ""}</span>
+      <span class="evs">${evs.slice(0, 3).map(e => `<i style="--c:${col(e.color)}">${u(e.title)}</i>`).join("")}${evs.length > 3 ? `<i class="more">+${evs.length - 3}</i>` : ""}</span>
       <span class="marks">${tk.length ? `<em class="tk">${tk.filter(x => x.done).length}/${tk.length}</em>` : ""}${bills.length ? img("bill", "mk", "bill due") : ""}${pd ? img("money-peso-coin", "mk", "sweldo") : ""}</span>
     </button>`;
   }
@@ -75,9 +81,9 @@ function weekGrid(anchor) {
     const ds = addDays(start, i), evs = eventsOn(ds), tk = S.tasks.filter(x => x.date === ds);
     cols += `<div class="wcol ${ds === today() ? "today" : ""}"><button class="whead" data-act="sala-day" data-d="${ds}"><b>${DAY3[i]}</b><span>${toDate(ds).getDate()}</span></button>
       ${HOLIDAYS[ds] ? `<div class="wev hol">${esc(HOLIDAYS[ds])}</div>` : ""}
-      ${evs.map(e => `<button class="wev" style="--c:${e.color}" data-act="ev-edit" data-id="${e.id}"><small>${e.time ? fmtTime(e.time) : "Buong araw"}</small>${esc(e.title)}</button>`).join("")}
-      ${tk.map(t => `<div class="wtask ${t.done ? "done" : ""}">${t.done ? "✓" : "○"} ${esc(t.title)}</div>`).join("")}
-      ${isPayday(ds) ? `<div class="wev pay">Sweldo day</div>` : ""}${billsOn(ds).map(b => `<div class="wev bill">${esc(b.name)} due</div>`).join("")}
+      ${evs.map(e => `<button class="wev" style="--c:${col(e.color)}" data-act="ev-edit" data-id="${e.id}"><small>${e.time ? fmtTime(e.time) : "Buong araw"}</small>${u(e.title)}</button>`).join("")}
+      ${tk.map(t => `<div class="wtask ${t.done ? "done" : ""}">${t.done ? "✓" : "○"} ${u(t.title)}</div>`).join("")}
+      ${isPayday(ds) ? `<div class="wev pay">Sweldo day</div>` : ""}${billsOn(ds).map(b => `<div class="wev bill">${u(b.name)} due</div>`).join("")}
     </div>`;
   }
   return `<div class="wgrid">${cols}</div>`;
@@ -88,8 +94,8 @@ function dayPanel(ds) {
     <div class="cardhead"><h3>${niceDate(ds)}</h3><button class="btn sm" data-act="ev-new" data-d="${ds}">${img("action-add", "bi")} Event</button></div>
     ${HOLIDAYS[ds] ? `<p class="holtag">${img("deco-banderitas", "")} ${esc(HOLIDAYS[ds])}</p>` : ""}
     ${isPayday(ds) ? `<p class="paytag">${img("notif-sweldo-day", "")} Sweldo day!</p>` : ""}
-    ${billsOn(ds).map(b => `<p class="paytag">${img("bill", "")} ${esc(b.name)} due · ${money(b.amount)}</p>`).join("")}
-    <ul class="evlist">${evs.map(e => `<li style="--c:${e.color}"><div><b>${esc(e.title)}</b><small>${e.time ? fmtTime(e.time) + (e.end ? "–" + fmtTime(e.end) : "") : "Buong araw"}${e.place ? " · " + esc(e.place) : ""}</small>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div>
+    ${billsOn(ds).map(b => `<p class="paytag">${img("bill", "")} ${u(b.name)} due · ${money(b.amount)}</p>`).join("")}
+    <ul class="evlist">${evs.map(e => `<li style="--c:${col(e.color)}"><div><b>${esc(e.title)}</b><small>${e.time ? fmtTime(e.time) + (e.end ? "–" + fmtTime(e.end) : "") : "Buong araw"}${e.place ? " · " + u(e.place) : ""}</small>${e.note ? `<p>${u(e.note)}</p>` : ""}</div>
       <div class="evbtns"><a class="btn xs ghost" href="${gcalLink(e)}" target="_blank" rel="noopener" data-act="${premium() ? "" : "gcal-lock"}">+ Google</a><button class="btn xs ghost" data-act="ev-ics" data-id="${e.id}">+ Apple / Outlook</button><button class="btn xs ghost" data-act="ev-edit" data-id="${e.id}">Edit</button></div></li>`).join("") || `<li class="empty">Walang lakad. Free day!</li>`}</ul>
   </div>`;
 }
@@ -119,7 +125,7 @@ VIEWS.sala = () => {
       <div class="cardhead"><h2>Notes sa ref</h2><div class="row gap">
         <button class="btn sm" data-act="note-new">${img("action-add", "bi")} New note</button></div></div>
       ${atLimit ? `<p class="muted small">${lockIcon} Free plan keeps ${C.free.notes} notes. Premium is unlimited.</p>` : ""}
-      <div class="notes">${notes.map(no => `<article class="note" style="--n:${no.color || NOTE_COLORS[0]}"><button class="pin ${no.pin ? "on" : ""}" data-act="note-pin" data-id="${no.id}" aria-label="Pin note">📌</button><h3>${esc(no.title || "Note")}</h3><p>${esc(no.body).replace(/\n/g, "<br>")}</p><footer><small>${shortDate(no.date || today())}</small><button class="link" data-act="note-edit" data-id="${no.id}">Edit</button></footer></article>`).join("") || `<div class="empty">${img("refrigerator-door-sticky-notes", "")}<span>Wala pang note. Lists, ideas, reminders para sa sarili.</span></div>`}</div>
+      <div class="notes">${notes.map(no => `<article class="note" style="--n:${col(no.color, NOTE_COLORS[0])}"><button class="pin ${no.pin ? "on" : ""}" data-act="note-pin" data-id="${no.id}" aria-label="Pin note">📌</button><h3>${esc(no.title || "Note")}</h3><p>${esc(no.body).replace(/\n/g, "<br>")}</p><footer><small>${shortDate(no.date || today())}</small><button class="link" data-act="note-edit" data-id="${no.id}">Edit</button></footer></article>`).join("") || `<div class="empty">${img("refrigerator-door-sticky-notes", "")}<span>Wala pang note. Lists, ideas, reminders para sa sarili.</span></div>`}</div>
     </section>
     <section class="card span12">
       <div class="cardhead"><h2>Google & Apple Calendar</h2>${premium() ? "" : `<span class="tag">${lockIcon} Premium</span>`}</div>
@@ -158,6 +164,8 @@ on("ev-new", el => {
 });
 on("ev-edit", el => { const e = S.events.find(x => x.id === el.dataset.id); if (e) modal(eventForm(e)); });
 onForm("ev-save", d => {
+  const old = d.id && S.events.find(x => x.id === d.id), dd0 = toDate(d.date);
+  if (!premium() && (!old || old.date.slice(0, 7) !== d.date.slice(0, 7)) && eventsInMonth(dd0.getFullYear(), dd0.getMonth()) >= C.free.eventsPerMonth) return upsell(`More than ${C.free.eventsPerMonth} events a month`);
   const data = { title: d.title.trim(), date: d.date, time: d.time, end: d.end, place: d.place.trim(), note: d.note.trim(), color: d.color || "#3F6FC4", remind: !!d.remind };
   if (d.id) Object.assign(S.events.find(x => x.id === d.id), data); else S.events.push({ id: uid(), ...data });
   salaDay = d.date; const dd = toDate(d.date); salaMonth = { y: dd.getFullYear(), m: dd.getMonth() };

@@ -6,6 +6,10 @@ const C = window.KUBO;
 const STORE_KEY = "kubo-2027-v2";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+/* A colour from saved data, checked so a changed backup file can't inject page code */
+const col = (c, d = "#3F6FC4") => /^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? c : d;
+/* The person's own words: English mode leaves them alone unless they match a built-in phrase exactly */
+const u = s => `<span data-u>${esc(s)}</span>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9);
 const img = (n, cls = "", alt = "") => `<img src="img/${n}.webp" class="${cls}" alt="${esc(alt)}" draggable="false" loading="lazy">`;
@@ -32,6 +36,7 @@ const MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAYS = ["Linggo", "Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado"];
 const DAY1 = ["L", "L", "M", "M", "H", "B", "S"];
 const DAY3 = ["Lin", "Lun", "Mar", "Miy", "Huw", "Biy", "Sab"];
+const day1 = i => (S && S.settings.lang === "en" ? ["S", "M", "T", "W", "T", "F", "S"] : DAY1)[i];
 const niceDate = s => { const d = toDate(s); return `${DAYS[d.getDay()]}, ${MON_EN[d.getMonth()]} ${d.getDate()}`; };
 const shortDate = s => { const d = toDate(s); return `${MON_EN[d.getMonth()]} ${d.getDate()}`; };
 const fmtTime = t => { if (!t) return ""; const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? "AM" : "PM"}`; };
@@ -59,6 +64,7 @@ function loadState() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {}
   S = deepMerge(fresh(), saved || {});
+  checkPlan();
 }
 function deepMerge(base, add) {
   for (const k in add) {
@@ -91,6 +97,8 @@ function keyTier(k) {
   return null;
 }
 const RANK = { free: 0, pro: 1, plus: 2 };
+/* Premium only counts with a real key, so an edited backup or browser storage can't switch it on */
+function checkPlan() { if (!S.plan || S.plan.tier === "free") return; const t = keyTier(S.plan.key || ""); S.plan = t ? { tier: t, key: S.plan.key } : { tier: "free", key: "" }; }
 const premium = () => RANK[S.plan.tier] >= 1;
 const tierName = t => ({ free: "Libre", pro: C.plans.pro.name, plus: C.plans.plus.name }[t]);
 const lockIcon = `<span class="lock" aria-label="Premium">${img("action-lock", "lk", "")}</span>`;
@@ -107,8 +115,9 @@ function upsell(feature) {
 const CURRENCIES = [["PHP", "Philippine peso", "₱"], ["USD", "US dollar", "$"], ["SAR", "Saudi riyal", "SR"], ["AED", "UAE dirham", "AED"], ["QAR", "Qatari riyal", "QR"], ["KWD", "Kuwaiti dinar", "KD"], ["SGD", "Singapore dollar", "S$"], ["HKD", "Hong Kong dollar", "HK$"], ["JPY", "Japanese yen", "¥"], ["KRW", "Korean won", "₩"], ["TWD", "Taiwan dollar", "NT$"], ["THB", "Thai baht", "฿"], ["MYR", "Malaysian ringgit", "RM"], ["CAD", "Canadian dollar", "C$"], ["AUD", "Australian dollar", "A$"], ["NZD", "New Zealand dollar", "NZ$"], ["GBP", "British pound", "£"], ["EUR", "Euro", "€"], ["BHD", "Bahraini dinar", "BD"], ["OMR", "Omani rial", "OMR"], ["ILS", "Israeli shekel", "₪"], ["MOP", "Macau pataca", "MOP$"], ["CNY", "Chinese yuan", "¥"], ["IDR", "Indonesian rupiah", "Rp"], ["VND", "Vietnamese dong", "₫"], ["INR", "Indian rupee", "₹"], ["CHF", "Swiss franc", "CHF"], ["NOK", "Norwegian krone", "kr"], ["SEK", "Swedish krona", "kr"], ["DKK", "Danish krone", "kr"], ["BND", "Brunei dollar", "B$"]];
 const money = (n, opts = {}) => {
   const cur = S.profile.currency || "PHP";
-  try { return new Intl.NumberFormat("en-PH", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", maximumFractionDigits: opts.cents || (Math.abs(n) < 100 && n % 1) ? 2 : 0 }).format(n || 0); }
-  catch (e) { return Math.round(n || 0) + " " + cur; }
+  const v = Math.round((n || 0) * 100) / 100, dp = opts.cents || v % 1 ? 2 : 0;
+  try { return new Intl.NumberFormat("en-PH", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", minimumFractionDigits: dp, maximumFractionDigits: dp }).format(v); }
+  catch (e) { return v.toFixed(dp) + " " + cur; }
 };
 /* Premium: the same amount in a second currency, at the rate you typed in */
 const fxOn = () => premium() && S.settings.fx && S.settings.fx.on && S.settings.fx.rate > 0;
