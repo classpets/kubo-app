@@ -139,7 +139,6 @@ function moodFace() {
   if (S.char.expr) return S.char.expr;
   const d = today(), todays = S.tasks.filter(t => t.date === d);
   if (S.restDays[d]) return "face-calm";
-  if (typeof billsOverdue === "function" && billsOverdue().length) return "ex-stressed";
   if (todays.length && todays.every(t => t.done)) return "ex-starry-eyed";
   if (S.checkins[d]) return S.char.face || "face-happy";
   return S.char.face || "face-happy";
