@@ -113,9 +113,9 @@ async function verifyPlan() {
   if (d && d.k === S.plan.key && d.t === S.plan.tier) return recheckPlan();
   S.plan = { tier: "free", key: "" }; saveNow(); render();
 }
-/* Once a week, when online, ask the Sheet if the key is still good (Kaye can mark a key "revoked"). No internet: nothing changes. */
+/* Once a day, when online, a light check-in: the Sheet updates "Last Used" and says if the key is still good (Kaye can mark it "revoked"). No internet: nothing changes. */
 async function recheckPlan() {
-  if (!C.license.url || !navigator.onLine || (S.plan.checked && Date.now() - S.plan.checked < 7 * 864e5)) return;
+  if (!C.license.url || !navigator.onLine || (S.plan.checked && Date.now() - S.plan.checked < 864e5)) return;
   try {
     const r = await (await fetch(`${C.license.url}?check=1&key=${encodeURIComponent(S.plan.key)}&device=${deviceId()}`)).json();
     if (r && r.ok) { S.plan.checked = Date.now(); save(); }
