@@ -103,6 +103,7 @@ function onboarding() {
       <label>Your name or nickname<input name="name" required maxlength="24" value="${esc(S.profile.name)}" autocomplete="given-name"></label>
       <label>Name your planner<input name="planner" maxlength="32" value="${esc(S.profile.planner)}"></label>
       <label class="check obofw"><input type="checkbox" name="ofw" ${S.profile.ofw ? "checked" : ""}> <span><b>OFW ako</b><small>Working abroad? We'll add padala and balikbayan box tools. Not an OFW? No problem, you still build your kubo.</small></span></label>
+      <label class="check obofw"><input type="checkbox" name="verse" ${S.settings.verse ? "checked" : ""}> <span><b>Bible verse araw-araw</b><small>Show a verse of the day each time you open Kubo. You can turn it off in Settings.</small></span></label>
       <fieldset class="paydays"><legend>Ano'ng goals mo this year? Pick any.</legend>
         ${OB_GOALS.map(([id, n]) => `<label class="chip"><input type="checkbox" name="goal" value="${id}" ${(S.profile.goals || []).includes(id) ? "checked" : ""}> ${n}</label>`).join("")}
       </fieldset>
@@ -132,7 +133,7 @@ function onboarding() {
 on("ob-next", () => { OB.step++; render(); });
 on("ob-kasama", () => { OB.step = 4; kasamaOpen(true); });
 on("ob-demo", () => { loadDemo(); location.hash = "home"; render(); toast("This is sample data. Clear it anytime from the bottom of any page."); });
-onForm("ob-name", (d, f) => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.profile.ofw = !!d.ofw; S.profile.goals = [...f.querySelectorAll("[name=goal]:checked")].map(x => x.value); OB.step = 2; save(); render(); });
+onForm("ob-name", (d, f) => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.profile.ofw = !!d.ofw; S.settings.verse = !!d.verse; S.profile.goals = [...f.querySelectorAll("[name=goal]:checked")].map(x => x.value); OB.step = 2; save(); render(); });
 onForm("ob-money", d => { S.profile.currency = d.currency; S.profile.paydays = d.pd ? d.pd.split(",").map(Number) : []; OB.step = 3; save(); render(); });
 on("ob-tone", el => { S.char.tone = +el.dataset.i; save(); render(); });
 on("ob-gender", el => { setGender(el.dataset.id); save(); render(); });
@@ -149,6 +150,7 @@ if (LOCAL && params.has("free")) S.plan.tier = "free";
 if (LOCAL && params.get("mode")) S.settings.mode = params.get("mode");
 route = (location.hash.slice(1) && VIEWS[location.hash.slice(1)]) ? location.hash.slice(1) : "home";
 render();
+verseSplash();
 verifyPlan();
 document.documentElement.lang = S.settings.lang === "en" ? "en" : "fil";
 // Browsers only allow sound after your first tap, so music waits for it

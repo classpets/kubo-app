@@ -25,7 +25,7 @@ VIEWS.kwarto = () => {
   <section class="banner room-kwarto">
     ${img(roomBg("kwarto"), "bannerbg", "")}
     <div class="bannertxt"><h1>Kwarto</h1><p>Habits, pahinga at pag-aalaga sa sarili.</p></div>
-    <div class="roomstage"><div class="rschar">${charImg({ fig: isNight() ? "pose-napping-in-hammock" : "pose-resting-with-tea" }, "bchar")}</div></div>
+    <div class="roomstage"><div class="rschar">${charImg({ fig: isNight() ? "pose-napping-in-hammock" : "pose-resting-with-tea", face: S.moods[today()] || undefined }, "bchar")}</div></div>
   </section>
   <div class="grid kwarto-grid">
     <section class="card span8">

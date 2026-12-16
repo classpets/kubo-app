@@ -47,7 +47,7 @@ const fresh = () => ({
   v: 2, created: new Date().toISOString(),
   profile: { name: "", planner: "Ang Kubo Ko", currency: "PHP", onboarded: false, life: "", ofw: false, goals: [], paydays: [15, 30] },
   goals: [],
-  settings: { theme: "kubo", mode: "day", sound: true, music: false, song: "umaga", sfxVol: 80, musicVol: 60, lang: "tl", fx: { on: false, cur: "PHP", rate: 0 }, notify: { bills: true, events: true, water: false }, lastBackup: null, waterGoal: 8 },
+  settings: { theme: "kubo", mode: "day", sound: true, music: false, song: "umaga", sfxVol: 80, musicVol: 60, lang: "tl", fx: { on: false, cur: "PHP", rate: 0 }, notify: { bills: true, events: true, water: false }, lastBackup: null, waterGoal: 8, verse: false },
   plan: { tier: "free", key: "" },
   char: { tone: 3, look: "body", gender: "girl", hair: "hair-long-straight", face: "face-lashes", pet: "cat" },
   tasks: [], restDays: {}, pantry: {}, meals: {},

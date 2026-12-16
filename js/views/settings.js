@@ -31,6 +31,7 @@ VIEWS.settings = () => {
       ${toggle("sound", "Sound effects", "Little sounds when you tick, save or get paid")}
       <label class="slider"><span>Sound effects volume</span><input type="range" min="0" max="100" step="5" value="${s.sfxVol ?? 80}" data-change="set-vol" data-k="sfxVol" aria-label="Sound effects volume"></label>
       ${toggle("music", "Background music", "Original songs made for Kubo. Plays while Kubo is open.")}
+      ${toggle("verse", "Bible verse when I open Kubo", "A verse of the day, then a jeepney ride home to your dashboard")}
       <label class="slider"><span>Music volume</span><input type="range" min="0" max="100" step="5" value="${s.musicVol ?? 60}" data-change="set-vol" data-k="musicVol" aria-label="Music volume"></label>
       <div class="songs">${SONGS.map(g => `<button class="song ${currentSong().id === g.id ? "on" : ""} ${songOk(g) ? "" : "locked"}" data-act="set-song" data-id="${g.id}"><b>${g.name}</b><small>${g.mood}</small>${songOk(g) ? "" : lockIcon}</button>`).join("")}</div>
     </section>
@@ -91,7 +92,7 @@ VIEWS.settings = () => {
     </section>
   </div>`;
 };
-const APP_VERSION = "2.2.1";
+const APP_VERSION = "2.3.0";
 onForm("set-profile", d => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.settings.waterGoal = clamp(parseInt(d.waterGoal) || 8, 4, 16); S.profile.ofw = !!d.ofw; save(); refresh(); toast("Saved."); });
 on("set-toggle", el => {
   const path = el.dataset.k.split("."), last = path.pop(), o = path.reduce((x, k) => x[k], S.settings);

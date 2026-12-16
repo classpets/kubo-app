@@ -72,7 +72,7 @@ function recolorPx(ctx, w, h, test, base, tone) {
 }
 /* The art has a light "sticker" outline around each piece. Stacked pieces (hair over body) show it as pale lines,
    so peel off light, greyish pixels that touch the transparent edge, a few pixels deep. */
-function defringe(c, w, h, passes = 4) {
+function defringe(c, w, h, passes = 4) { if (window.NODEF) return;
   const d = c.getImageData(0, 0, w, h), p = d.data, W4 = w * 4;
   for (let k = 0; k < passes; k++) {
     const kill = [];
@@ -121,9 +121,9 @@ async function drawChar(opts, plain) {
     // 1. figure, recoloured to the chosen skin tone
     const f1 = document.createElement("canvas"); f1.width = fi.width; f1.height = fi.height; const c1 = f1.getContext("2d", { willReadFrequently: true });
     c1.drawImage(fi, 0, 0);
-    if (!plain) defringe(c1, fi.width, fi.height);
     if (fm && fm[6] === "g") recolor(c1, fi.width, fi.height, isGrey, [218, 206, 200], tone);
     else recolor(c1, fi.width, fi.height, isPeach, [250, 202, 162], tone);
+    if (!plain) defringe(c1, fi.width, fi.height); // after recolouring, so light grey skin isn't mistaken for the outline
     if (fm && HEAD_SHIFT[fig]) {
       const [x0, y0, x1, y1] = fm, ecx = (x0 + x1) / 2 - 5, ecy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + 13, ry = (y1 - y0) / 2 + 7, dx = Math.round((x1 - x0) * HEAD_SHIFT[fig]);
       const head = document.createElement("canvas"); head.width = f1.width; head.height = f1.height; const hc = head.getContext("2d");
@@ -131,6 +131,13 @@ async function drawChar(opts, plain) {
       // clear the old spot, a little wider on the left so the ear that stayed behind goes too
       c1.save(); c1.beginPath(); c1.ellipse(ecx - 8, ecy, rx + 10, ry + 2, 0, 0, Math.PI * 2); c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
       c1.drawImage(head, dx, 0); fm = [x0 + dx, y0, x1 + dx, y1, ...fm.slice(4)];
+    }
+    if (fm && opts.face && !SELF_FACE.includes(fig)) {
+      // take away the drawing's own head (ears and pale edge too): the face art brings its own head and ears,
+      // so two sets of ears don't leave a gap. Hats and the neck stay.
+      const [x0, y0, x1, y1] = fm, w = x1 - x0, h = y1 - y0;
+      c1.save(); c1.beginPath(); c1.rect(0, HATS.includes(fig) ? y0 + h * .12 : 0, f1.width, (y1 - h * .12) - (HATS.includes(fig) ? y0 + h * .12 : 0)); c1.clip();
+      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * .72, h * .62, 0, 0, Math.PI * 2); c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
     }
     ctx.drawImage(f1, padX, padTop);
     if (fm && opts.face && !SELF_FACE.includes(fig)) {
@@ -142,25 +149,32 @@ async function drawChar(opts, plain) {
       const fc = await loadArt(opts.face), fmeta = M.face[opts.face] || [0, 0, fc.width, fc.height];
       const [bx0, by0, bx1, by1] = fmeta, s = headH / (by1 - by0);
       const f2 = document.createElement("canvas"); f2.width = fc.width; f2.height = fc.height; const c2 = f2.getContext("2d", { willReadFrequently: true });
-      c2.drawImage(fc, 0, 0); if (!plain) defringe(c2, fc.width, fc.height); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone);
+      c2.drawImage(fc, 0, 0); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone); if (!plain) defringe(c2, fc.width, fc.height);
       ctx.drawImage(f2, headCx - (bx0 + bx1) / 2 * s, headCy - (by0 + by1) / 2 * s, fc.width * s, fc.height * s);
       // 3. hair: the face opening matches the face width and sits on the chin line.
       //    Long hair goes behind the body; only the part around the head is drawn in front of the face.
-      if (opts.hair && opts.hair !== "none" && !HATS.includes(fig)) {
-        const hm = M.hair[opts.hair];
+      if (opts.hair && opts.hair !== "none") {
+        const hm = M.hair[opts.hair], hatFit = HATS.includes(fig), salakot = opts.acc === "accessory-salakot-hat" && !hatFit;
         if (hm) {
           const hi = await loadArt(opts.hair), s2 = headH / (hm[2] - hm[0]), chin = headCy + headH / 2;
           const hx = headCx - (hm[0] + hm[2]) / 2 * s2, hy = chin - hm[3] * s2, hw = hi.width * s2, hh = hi.height * s2;
+          // Under a hat (the outfit's own, or the salakot) only the hair below the brim shows
+          const brim = hatFit ? headCy - headH * .22 : salakot ? headCy - headH * .3 : -1e9;
           const top = document.createElement("canvas"); top.width = cv.width; top.height = cv.height; const tc = top.getContext("2d");
           tc.drawImage(cv, 0, 0); // figure + face so far
           ctx.clearRect(0, 0, cv.width, cv.height);
-          if (opts.hair !== "hair-buzz-cut") { ctx.fillStyle = hairColor(hi, opts.hair); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .05, headH * .47, headH * .52, 0, Math.PI, Math.PI * 2); ctx.fill(); } // scalp, so no gap shows between hairline and face
-          ctx.drawImage(hi, hx, hy, hw, hh); // hair behind
+          ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, brim), cv.width, cv.height); ctx.clip();
+          if (opts.hair !== "hair-buzz-cut" && !hatFit) { ctx.fillStyle = hairColor(hi, opts.hair); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .05, headH * .47, headH * .52, 0, Math.PI, Math.PI * 2); ctx.fill(); } // scalp, so no gap shows between hairline and face
+          ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair behind
           ctx.drawImage(top, 0, 0); // body and face over it
-          ctx.save(); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .08, headH * .64, headH * .66, 0, 0, Math.PI * 2); ctx.clip();
-          ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair framing the face
+          if (!hatFit) {
+            ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, brim), cv.width, cv.height); ctx.clip();
+            ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .08, headH * .64, headH * .66, 0, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair framing the face
+          }
         }
       }
+
       // 4. accessory on top, sized and placed by matching its drawing's head to this figure's head
       const am = opts.acc && !(HATS.includes(fig) && HEADWEAR.includes(opts.acc)) && M.fig[opts.acc]; // no salakot or crown over a hard hat or chef hat
       if (am) {

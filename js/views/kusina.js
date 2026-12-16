@@ -63,7 +63,6 @@ VIEWS.kusina = () => {
   <section class="banner room-kusina">
     ${img(roomBg("kusina"), "bannerbg", "")}
     <div class="bannertxt"><h1>Kusina</h1><p>Today's to-do. Bawat tapos na task, may sangkap sa kaldero.</p></div>
-    <div class="roomstage">${potScene(d, "inbanner")}</div>
   </section>
   <div class="grid kusina-grid">
     <section class="card span8">

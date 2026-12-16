@@ -1,7 +1,7 @@
 /* Kubo 2027 offline support. Bump VERSION every time you upload new files, and the ?v= numbers in index.html. */
-const VERSION = "kubo-2027-v2-15";
+const VERSION = "kubo-2027-v2-16";
 const CORE = ["./", "index.html", "manifest.json", "css/kubo.css",
-  "js/config.js", "js/art-meta.js", "js/core.js", "js/audio.js", "js/lang-en.js", "js/i18n.js", "js/kasama.js", "js/character.js", "js/demo.js", "js/app.js",
+  "js/config.js", "js/art-meta.js", "js/core.js", "js/audio.js", "js/lang-en.js", "js/i18n.js", "js/kasama.js", "js/character.js", "js/verses.js", "js/demo.js", "js/app.js",
   "js/views/kusina.js", "js/views/sala.js", "js/views/kwarto.js", "js/views/baul.js", "js/views/home.js", "js/views/hagdan.js", "js/views/ako.js", "js/views/settings.js",
   "fonts/caveat-latin-700-normal.woff2", "fonts/nunito-latin-400-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/sora-latin-600-normal.woff2", "fonts/sora-latin-700-normal.woff2",
   "icon-192.png", "img/logo-icon.webp", "img/logo-side.webp", "img/sky-day.webp", "img/ricefield.webp"];

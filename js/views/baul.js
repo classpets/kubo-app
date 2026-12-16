@@ -203,7 +203,7 @@ VIEWS.baul = () => `
   <section class="banner room-baul">
     ${img(roomBg("baul"), "bannerbg", "")}
     <div class="bannertxt"><h1>Baul</h1><p>Pera, ipon, utang at padala. Ligtas sa baul.</p></div>
-    <div class="roomstage"><div class="rschar">${charImg({ fig: "pose-counting-coins" }, "bchar")}</div></div>
+    ${isNight() ? "" : `<div class="roomstage"><div class="rschar">${charImg({ fig: "pose-counting-coins" }, "bchar")}</div></div>`}
   </section>
   <nav class="tabs" aria-label="Baul sections">${BAUL_TABS.filter(([id]) => S.profile.ofw || !["padala", "balikbayan"].includes(id) || baulTab === id).map(([id, n, pro]) => `<button class="${baulTab === id ? "on" : ""}" data-act="btab" data-t="${id}" aria-pressed="${baulTab === id}">${n}${pro && !premium() ? " " + lockIcon : ""}</button>`).join("")}</nav>
   <div class="baul-body">${TABS[baulTab]()}</div>`;

@@ -563,3 +563,18 @@ small.fx { display: block; color: var(--muted); font-weight: 700; font-size: .78
 .obofw input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--leaf); flex: none; } .obofw span { display: grid; gap: 2px; } .obofw small { color: var(--muted); font-weight: 400; }
 .jar.big .addrow { flex-wrap: wrap; } .jar.big .addrow input[name=amt] { flex: 1 1 100%; min-width: 0; } .jar.big .addrow .btn { flex: 1; }
 .scene.ok { min-height: 0; } .scene.ok .scenepose { height: 210px; }
+/* ---------- verse of the day ---------- */
+.vsplash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: url(../img/sky-day.webp) center / cover; transition: opacity .4s; }
+.vsplash.out { opacity: 0; }
+.vcard { background: var(--card); border: var(--bw) solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 26px 24px; max-width: 460px; width: 100%; text-align: center; display: grid; justify-items: center; gap: 10px; }
+.vlogo { width: 72px; }
+.vload { display: flex; gap: 8px; height: 20px; align-items: center; } .vload i { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); animation: vdot 0.9s ease-in-out infinite; } .vload i:nth-child(2) { animation-delay: .15s; } .vload i:nth-child(3) { animation-delay: .3s; }
+@keyframes vdot { 50% { transform: translateY(-7px); opacity: .5; } }
+.vbody { display: grid; gap: 8px; justify-items: center; animation: fade .5s; } .vbody[hidden], .vride[hidden], .vload[hidden] { display: none; }
+.vlabel { margin: 0; font: 700 .8rem var(--f-head); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.vcard blockquote { margin: 0; font: 600 1.15rem/1.5 var(--f-head); }
+.vref { margin: 0 0 6px; color: var(--muted); font-weight: 700; }
+.vride { width: 100%; display: grid; gap: 6px; }
+.road { position: relative; height: 64px; border-bottom: 6px dashed var(--line); border-radius: 4px; overflow: hidden; background: linear-gradient(transparent 70%, color-mix(in srgb, var(--nipa) 30%, transparent) 70%); }
+.jeep { position: absolute; bottom: 0; left: -110px; width: 100px; animation: jeep 1.8s cubic-bezier(.5,0,.4,1) forwards; } .jeep svg { width: 100%; display: block; }
+@keyframes jeep { to { left: calc(100% + 10px); } }
