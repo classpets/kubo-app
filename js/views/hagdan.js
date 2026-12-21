@@ -18,7 +18,7 @@ VIEWS.hagdan = () => {
   return `
   <section class="banner room-hagdan">
     ${img(isNight() ? "sky-night" : "sky-day", "bannerbg", "")}
-    <div class="hag-scene">${img("field-cut", "field", "")}${img("lupa-wide", "lupa", "")}${img("kubo-lot-" + stage, "kubo", `Kubo stage ${stage} of 8`)}${charImg({ fig: "pose-climbing-ladder-1" }, "climber")}</div>
+    <div class="hag-scene">${img("field-cut", "field", "")}${img("lupa-wide", "lupa", "")}${img("kubo-lot-" + stage, "kubo", `Kubo stage ${stage} of 8`)}</div>
     <div class="bannertxt"><h1>Hagdan</h1><p>Ang progress mo, baitang por baitang. ${monthsDone()} of 12 months built.</p></div>
   </section>
   <div class="grid hagdan-grid">
@@ -36,13 +36,13 @@ VIEWS.hagdan = () => {
       <h2>Mga kuwarto</h2>
       <div class="roommap">${ROOMS_MAP.map(([id, nm, what, st]) => `<a class="roomlink" href="#${id}">${img(`bg-${id}-${isNight() ? "night" : "day"}-sm`, "rthumb", "")}<span><b>${nm}</b><small>${what}</small><em>${esc(st())}</em></span></a>`).join("")}</div>
     </section>
-    <section class="card span6">
+    <section class="card ${REWARDS.length ? "span6" : "span12"}">
       <h2>Mga badge</h2>
       <div class="badges">${BADGES.map(b => { const got = b.test(t); return `<div class="badge ${got ? "got" : ""}">${img(b.art, "", b.name)}<b>${b.name}</b><small>${got ? "Nakuha mo na!" : b.how}</small></div>`; }).join("")}</div>
     </section>
-    <section class="card span6">
+    ${REWARDS.length ? "" : "<!--"}<section class="card span6">
       <h2>Rewards na pwedeng i-unlock</h2>
       <ul class="rewards">${REWARDS.map(r => { const e = earned(r), wear = e && (r.free || premium()); const art = r.kind === "pet" ? r.item + "-happy" : r.item; return `<li class="${e ? "got" : ""}">${img(art, "", r.label)}<div><b>${esc(r.label)}</b><small>${e ? (wear ? "Earned! Wear it in Ako" : "Earned! Premium to wear it") : r.how}</small></div>${e ? (wear ? `<a class="btn xs" href="#ako">Wear</a>` : `<button class="btn xs gold" data-act="go" data-to="premium">Unlock</button>`) : lockIcon}</li>`; }).join("")}</ul>
-    </section>
+    </section>${REWARDS.length ? "" : "-->"}
   </div>`;
 };

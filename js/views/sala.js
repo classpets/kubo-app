@@ -129,7 +129,6 @@ VIEWS.sala = () => {
   <section class="banner room-sala">
     ${img(roomBg("sala"), "bannerbg", "")}
     <div class="bannertxt"><h1>Sala</h1><p>Calendar, lakad at notes ng buong bahay.</p></div>
-    ${isNight() ? "" : `<div class="roomstage"><div class="rschar">${charImg({ fig: "pose-resting-with-tea" }, "bchar")}</div></div>`}
   </section>
   <div class="grid sala-grid">
     <section class="card span8">

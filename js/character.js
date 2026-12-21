@@ -136,8 +136,10 @@ async function drawChar(opts, plain) {
       // take away the drawing's own head (ears and pale edge too): the face art brings its own head and ears,
       // so two sets of ears don't leave a gap. Hats and the neck stay.
       const [x0, y0, x1, y1] = fm, w = x1 - x0, h = y1 - y0;
-      c1.save(); c1.beginPath(); c1.rect(0, HATS.includes(fig) ? y0 + h * .12 : 0, f1.width, (y1 - h * .12) - (HATS.includes(fig) ? y0 + h * .12 : 0)); c1.clip();
-      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * .72, h * .62, 0, 0, Math.PI * 2); c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
+      c1.save(); c1.beginPath(); c1.rect(0, 0, f1.width, y1 - h * .12); c1.clip();
+      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * .72, h * .62, 0, 0, Math.PI * 2);
+      if (HATS.includes(fig)) c1.rect((x0 + x1) / 2 - w * .85, 0, w * 1.7, (y0 + y1) / 2); // the outfit's own hat goes too, so the hair always sits the same way
+      c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
     }
     ctx.drawImage(f1, padX, padTop);
     if (fm && opts.face && !SELF_FACE.includes(fig)) {
@@ -154,7 +156,7 @@ async function drawChar(opts, plain) {
       // 3. hair: the face opening matches the face width and sits on the chin line.
       //    Long hair goes behind the body; only the part around the head is drawn in front of the face.
       if (opts.hair && opts.hair !== "none") {
-        const hm = M.hair[opts.hair], hatFit = HATS.includes(fig), salakot = opts.acc === "accessory-salakot-hat" && !hatFit;
+        const hm = M.hair[opts.hair], hatFit = false, salakot = false;
         if (hm) {
           const hi = await loadArt(opts.hair), s2 = headH / (hm[2] - hm[0]), chin = headCy + headH / 2;
           const hx = headCx - (hm[0] + hm[2]) / 2 * s2, hy = chin - hm[3] * s2, hw = hi.width * s2, hh = hi.height * s2;
@@ -176,7 +178,7 @@ async function drawChar(opts, plain) {
       }
 
       // 4. accessory on top, sized and placed by matching its drawing's head to this figure's head
-      const am = opts.acc && !(HATS.includes(fig) && HEADWEAR.includes(opts.acc)) && M.fig[opts.acc]; // no salakot or crown over a hard hat or chef hat
+      const am = false; // accessories were removed in 2.5.0 // no salakot or crown over a hard hat or chef hat
       if (am) {
         const ai = await loadArt("acc-" + opts.acc.replace(/^accessory-/, "")), aH = Math.max(am[3] - am[1], (am[2] - am[0]) / 0.95), s3 = headH / aH;
         const aCx = (am[0] + am[2]) / 2, aCy = am[3] - aH / 2;
@@ -206,7 +208,8 @@ async function drawChar(opts, plain) {
 }
 /* Older saves kept an accessory in place of the outfit: move it to its own slot */
 function migrateChar() {
-  if (S.char.look && S.char.look.startsWith("accessory-")) { S.char.acc = S.char.look; S.char.look = "body"; }
+  if (S.char.look && S.char.look.startsWith("accessory-")) S.char.look = "body";
+  S.char.acc = ""; // no more accessories
   delete S.char.pose; delete S.char.preset; // poses now only show inside the rooms
   if (!S.char.gender) S.char.gender = GENDER_HAIR.boy.slice(0, 3).includes(S.char.hair) ? "boy" : "girl";
   S.char.v3 = 1;
@@ -226,8 +229,8 @@ function moodFace() {
 function charImg(opts = {}, cls = "char", alt = "Your Kubo character") {
   /* The face you chose shows everywhere. Only the dashboard companion (opts.mood) changes face with your day,
      and only while Expression is set to Auto. */
-  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: opts.acc ?? (S.char.acc && canUse("look", S.char.acc) ? S.char.acc : ""), head: !!opts.head };
-  if (!canUse("look", o.fig) && !/^pose-/.test(o.fig)) o.fig = "body";
+  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: "", head: !!opts.head };
+  if (!opts.preview && !canUse("look", o.fig) && !/^pose-/.test(o.fig)) o.fig = "body"; // locked outfits still show in their own tile
   const id = "c" + uid(), hit = charCache[charKey(o)];
   if (typeof hit === "string") return `<img id="${id}" class="${cls} ready" alt="${esc(alt)}" src="${hit}">`;
   drawChar(o).then(url => {

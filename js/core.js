@@ -281,14 +281,7 @@ const BADGES = [
   { id: "bills", art: "badge-parol-star", name: "Bayad lahat", how: "Pay every bill this month", test: () => S.bills.length > 0 && S.bills.every(b => b.paid && b.paid[ym(now())]) },
   { id: "kubo", art: "badge-fireworks", name: "Buo ang kubo", how: "Finish all 12 months", test: () => monthsDone() >= 12 }
 ];
-const REWARDS = [
-  { id: "salakot", kind: "look", item: "accessory-salakot-hat", label: "Salakot", how: "Serve your first ulam", test: t => t.meals >= 1 },
-  { id: "sampaguita", kind: "look", item: "accessory-sampaguita-garland", label: "Sampaguita garland", how: "7-day streak", test: () => streak() >= 7 },
-  { id: "bayong", kind: "look", item: "accessory-bayong-bag", label: "Bayong bag", how: "Save in a jar", test: t => t.saved > 0 },
-  { id: "piggy", kind: "look", item: "accessory-piggy-bank", label: "Alkansya buddy", how: "Fill a jar to its goal", test: () => S.jars.some(j => j.goal > 0 && j.saved >= j.goal) },
-  { id: "parol", kind: "look", item: "accessory-parol-lantern", label: "Parol lantern", how: "Finish a month's kubo part", test: () => monthsDone() >= 1 },
-  { id: "crown", kind: "look", item: "accessory-crown", label: "Korona", how: "Finish 100 tasks", test: t => t.tasksDone >= 100 }
-];
+const REWARDS = []; // character accessories were removed in 2.5.0
 const earned = r => r.test(totals());
 function checkBadges() {
   const t = totals(); let got = null;
