@@ -63,10 +63,45 @@ const isGrey = (r, g, b, a) => a > 0 && Math.max(r, g, b) - Math.min(r, g, b) <=
 const isPeach = (r, g, b, a) => a > 0 && r > 215 && g > 150 && g < 220 && b > 100 && b < 185 && r - b > 55;
 function recolorPx(ctx, w, h, test, base, tone) {
   const d = ctx.getImageData(0, 0, w, h), p = d.data;
-  for (let i = 0; i < p.length; i += 4) {
-    if (test(p[i], p[i + 1], p[i + 2], p[i + 3])) {
+  if (test !== isGrey) {
+    for (let i = 0; i < p.length; i += 4) if (test(p[i], p[i + 1], p[i + 2], p[i + 3])) {
       p[i] = Math.min(255, tone[0] * p[i] / base[0]); p[i + 1] = Math.min(255, tone[1] * p[i + 1] / base[1]); p[i + 2] = Math.min(255, tone[2] * p[i + 2] / base[2]);
     }
+    return ctx.putImageData(d, 0, 0);
+  }
+  // Grey outfit drawings: skin is light grey, but so are white shirts and shoes, and the art is a little noisy.
+  // Pixel by pixel that left white specks in the neck and skin-coloured specks on white shoes.
+  // So group the light areas between outlines, and recolour an area only if it is mostly skin grey.
+  const N = w * h, light = new Uint8Array(N), seen = new Uint8Array(N), bl = (base[0] + base[1] + base[2]) / 3;
+  for (let k = 0; k < N; k++) {
+    const i = k * 4, mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]);
+    if (p[i + 3] > 100 && (p[i] + p[i + 1] + p[i + 2]) / 3 > 140 && mx - mn <= 42) light[k] = 1;
+  }
+  // flood each light area, joining only neighbours of a similar colour, so grey skin and a white collar split apart
+  // skin grey is a little warm (red over blue); white cloth is brighter
+  const skinish = (r, g, b) => { const m = (r + g + b) / 3; return m > 150 && m < 228 && r >= b && r - b <= 40 && g - b <= 16; }; // cream cloth is yellower (green well over blue)
+  const comp = new Int32Array(N).fill(-1), areas = [], stack = [];
+  const near = (i, j) => Math.abs(p[i] - p[j]) + Math.abs(p[i + 1] - p[j + 1]) + Math.abs(p[i + 2] - p[j + 2]) < 40;
+  for (let k0 = 0; k0 < N; k0++) {
+    if (!light[k0] || seen[k0]) continue;
+    const id = areas.length, area = []; let skinPx = 0; stack.push(k0); seen[k0] = 1;
+    while (stack.length) {
+      const k = stack.pop(), i = k * 4; area.push(k); comp[k] = id;
+      if (skinish(p[i], p[i + 1], p[i + 2])) skinPx++;
+      const x = k % w;
+      for (const n of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) if (n >= 0 && n < N && light[n] && !seen[n] && near(i, n * 4)) { seen[n] = 1; stack.push(n); }
+    }
+    areas.push({ area, skin: skinPx / area.length >= .5 });
+  }
+  // small specks take the side of what surrounds them
+  for (const A of areas) {
+    if (A.area.length > 40) continue; let sk = 0, other = 0;
+    for (const k of A.area) { const x = k % w; for (const n of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) if (n >= 0 && n < N && comp[n] !== comp[k]) { if (comp[n] >= 0 && areas[comp[n]].skin) sk++; else if (light[n]) other++; } }
+    if (sk > other) A.skin = true; else if (other > sk) A.skin = false;
+  }
+  for (const A of areas) if (A.skin) for (const k of A.area) {
+    const i = k * 4, f = Math.min(1.05, ((p[i] + p[i + 1] + p[i + 2]) / 3) / bl);
+    p[i] = Math.min(255, tone[0] * f); p[i + 1] = Math.min(255, tone[1] * f); p[i + 2] = Math.min(255, tone[2] * f);
   }
   ctx.putImageData(d, 0, 0);
 }
@@ -162,6 +197,12 @@ async function drawChar(opts, plain) {
           const hx = headCx - (hm[0] + hm[2]) / 2 * s2, hy = chin - hm[3] * s2, hw = hi.width * s2, hh = hi.height * s2;
           // Under a hat (the outfit's own, or the salakot) only the hair below the brim shows
           const brim = hatFit ? headCy - headH * .22 : salakot ? headCy - headH * .3 : -1e9;
+          if (opts.hair === "hijab") {
+            // a hijab wraps the head and neck: drawn whole, over the body and face, with the face showing through its opening
+            const hj = document.createElement("canvas"); hj.width = hi.width; hj.height = hi.height; const hjc = hj.getContext("2d", { willReadFrequently: true });
+            hjc.drawImage(hi, 0, 0); if (!plain) defringe(hjc, hi.width, hi.height, 2);
+            ctx.drawImage(hj, hx, hy, hw, hh);
+          } else {
           const top = document.createElement("canvas"); top.width = cv.width; top.height = cv.height; const tc = top.getContext("2d");
           tc.drawImage(cv, 0, 0); // figure + face so far
           ctx.clearRect(0, 0, cv.width, cv.height);
@@ -173,6 +214,7 @@ async function drawChar(opts, plain) {
             ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, brim), cv.width, cv.height); ctx.clip();
             ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .08, headH * .64, headH * .66, 0, 0, Math.PI * 2); ctx.clip();
             ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair framing the face
+          }
           }
         }
       }
