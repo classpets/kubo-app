@@ -22,7 +22,7 @@ function heroScene() {
       ${img(skyArt(), "sky", "")}
       ${isNight() ? `<div class="flies">${img("deco-firefly", "ff a")}${img("deco-firefly", "ff b")}${img("deco-firefly", "ff c")}</div>` : `${img("deco-cloud-s", "cloud c1", "")}${img("deco-cloud-m", "cloud c2", "")}`}
       ${img("field-cut", "field", "")}
-      ${img("lupa-wide", "lupa", "")}
+      <div class="ground"></div>
       ${img("kubo-lot-" + stage, "kubo", `Your kubo, stage ${stage} of 8`)}
       <div class="companion">${charImg({}, "comp")}</div>
       ${petImg("pet")}
@@ -81,8 +81,30 @@ VIEWS.home = () => {
       <div class="cardhead"><h2>Bayarin</h2><button class="link" data-act="btab" data-t="bayarin">All bills</button></div>
       ${vb.map(billCard).join("") || `<p class="muted">Add your kuryente, tubig, upa at wifi in the Baul.</p>`}
     </section>
+    <section class="card span12">
+      <div class="cardhead"><h2>Silip sa ${C.year}</h2><small class="muted">Ganito mabubuo ang kubo mo, buwan-buwan</small></div>
+      ${yearPreview()}
+    </section>
   </div>`;
 };
+/* Year preview: what the kubo looks like at the end of each month. View-only. */
+function monthState(m) {
+  const n = now(), y = n.getFullYear(), cur = y === C.year ? n.getMonth() : y < C.year ? -1 : 12;
+  return monthCount(C.year, m) >= C.checkinsPerMonth ? "done" : m === cur ? "now" : m < cur ? "past" : "soon";
+}
+function yearPreview() {
+  const lbl = { done: "Buo na", now: "Ngayon", past: "Lumipas", soon: "Silip lang" };
+  return `<div class="yearprev">${PARTS.map((p, m) => { const st = monthState(m); return `<button class="ymonth ${st}" data-act="ymonth" data-m="${m}">
+    <span class="ykubo">${img("kubo-lot-" + (1 + Math.floor((m + 1) * 7 / 12)), "", "")}</span>
+    <b>${MONTHS[m].slice(0, 3)}</b><small>${img(p[2], "ypart", "")}${esc(p[0])}</small><i>${st === "soon" ? "🔒 " : ""}${lbl[st]}</i></button>`; }).join("")}</div>`;
+}
+on("ymonth", el => {
+  const m = +el.dataset.m, p = PARTS[m], st = monthState(m), stage = 1 + Math.floor((m + 1) * 7 / 12);
+  modal(`<h2>${MONTHS[m]}: ${esc(p[0])}</h2>
+    <div class="ybig">${img("kubo-lot-" + stage, "", `Kubo by the end of ${MONTHS[m]}`)}</div>
+    <p>${img(p[2], "inl")} Ngayong ${MONTHS[m]}, idadagdag ang <b>${esc(p[0])}</b> (${esc(p[1].toLowerCase())}). Mag-check in ng ${C.checkinsPerMonth} araw para mabuo ito.</p>
+    <p class="muted small">${st === "soon" ? `Silip lang muna. Mabubuksan ito sa ${MONTHS[m]} 1, ${C.year}.` : st === "done" ? "Buo na ang piraso na ito. Ang galing mo!" : st === "now" ? `${Math.min(monthCount(C.year, m), C.checkinsPerMonth)}/${C.checkinsPerMonth} check-ins na ngayong buwan.` : "Lumipas na ang buwan na ito."}</p>`);
+});
 on("checkin", el => {
   const d = today(); S.checkins[d] = el.dataset.f; S.moods[d] = el.dataset.f; save(); sfx("cheer"); burstAt(el);
   const n = now(), m = n.getMonth();

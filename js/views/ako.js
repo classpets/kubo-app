@@ -19,11 +19,11 @@ VIEWS.ako = () => {
   if (akoTab === "outfit") body = [...freeOut, ...paidOut].map(([id, n]) => tile("look", id, n, img(id === "body" ? "skin" + (c.tone + 1) : id, ""), c.look === id)).join("");
   if (akoTab === "acc") body = tile("acc", "none", "Wala", img("action-clear", ""), !c.acc) + accs.map(([id, n]) => HATS.includes(c.look) && HEADWEAR.includes(id) ? `<button class="tile locked" data-act="ako-pick" data-k="look" data-id="${id}"><span class="tart">${img(id, "")}</span><b>${esc(n)}</b><small>May sombrero na ang damit mo</small></button>` : tile("look", id, n, img(id, ""), c.acc === id)).join("") + `<p class="muted small full">Accessories go on top of any outfit. Tap one to wear it, tap Wala to take it off.${HATS.includes(c.look) ? " Your outfit already has its own hat, so the Salakot and Korona wait until you pick another outfit." : ""}</p>`;
   if (akoTab === "expr") body = EXPRESSIONS.map(([id, n]) => `<button class="tile ${(c.expr || "") === id ? "on" : ""}" data-act="ako-expr" data-id="${id}"><span class="tart">${id ? charImg({ face: id, head: true }, "tchar head") : img("action-today", "")}</span><b>${n}</b></button>`).join("");
-  if (akoTab === "pet") body = PETS.map(([id, n]) => tile("pet", id, n, id === "none" ? img("action-clear", "") : img(id + "-happy", ""), c.pet === id)).join("") + `<p class="muted small full">Your pet stays with you on the dashboard.</p>`;
+  if (akoTab === "pet") body = PETS.map(([id, n]) => tile("pet", id, n, id === "none" ? img("action-clear", "") : img(id + "-happy", ""), c.pet === id)).join("") + `<p class="muted small full">Your pet stays beside you on the dashboard.</p>`;
   return `
   <div class="grid ako-grid">
     <section class="card span4 akoprev">
-      <div class="stage plain">${charImg({}, "bigchar")}${petImg("pet")}</div>
+      <div class="stage plain">${charImg({}, "bigchar")}</div>
       <h1>${u(S.profile.name || "Ako")}</h1>
       <p class="muted">${GENDERS.find(x => x[0] === g)[1]} · ${TONE_NAMES[c.tone]} · ${(HAIRS.find(h => h[0] === c.hair) || ["", "—"])[1]} · ${(LOOKS.find(l => l[0] === c.look) || ["", "Pambahay"])[1]}${c.acc ? " · " + (LOOKS.find(l => l[0] === c.acc) || ["", ""])[1] : ""}</p>
       ${premium() ? "" : `<p class="muted small">${lockIcon} Free: all skin tones, 4 hairstyles, ${C.free.outfits.length - 1} work outfits, every expression and every pet. Earn accessories in Hagdan, or go Premium for everything.</p>`}

@@ -22,7 +22,7 @@ function shell() {
     <nav class="rooms">${NAV.map(link).join("")}</nav>
     <div class="side-foot">
       <a href="#ako" class="nv ${r === "ako" ? "on" : ""}"><span class="nvi av">${charImg({ head: true }, "avmini", "")}</span><span><b>Ako</b><small>Character</small></span></a>
-      <a href="#settings" class="nv ${r === "settings" ? "on" : ""}">${img("action-edit", "nvi")}<span><b>Settings</b><small>Backup & more</small></span></a>
+      <a href="#settings" class="nv ${r === "settings" ? "on" : ""}">${img("action-hammer", "nvi")}<span><b>Settings</b><small>Backup & more</small></span></a>
       ${premium() ? `<div class="tierpill">${img("parol-2-lit", "")}<span>${tierName(S.plan.tier)}</span></div>` : `<a href="#premium" class="getpro">${img("parol-3-glowing", "")}<span><b>Get Premium</b><small>${C.plans.pro.price} one-time</small></span></a>`}
     </div>
   </aside>
@@ -34,7 +34,7 @@ function shell() {
       <button class="iconbtn music ${musicPlaying() ? "on" : ""}" data-act="toggle-music" aria-label="Music ${S.settings.music ? "on" : "off"}"><span>${S.settings.music ? "♫" : "♪"}</span></button>
       <button class="iconbtn sound" data-act="toggle-sound" aria-label="Sound ${S.settings.sound ? "on" : "off"}"><span>${S.settings.sound ? "🔊" : "🔈"}</span></button>
       <a class="avbtn" href="#ako" aria-label="Your character">${charImg({ head: true }, "avtop", "")}</a>
-      <a class="iconbtn m-only" href="#settings" aria-label="Settings">${img("action-edit", "")}</a>
+      <a class="iconbtn m-only" href="#settings" aria-label="Settings">${img("action-hammer", "")}</a>
     </div>
   </header>
   <main id="main" tabindex="-1"><div class="page page-${r}">${(VIEWS[r] || VIEWS.home)()}</div>

@@ -187,7 +187,7 @@ details summary { cursor: pointer; font-weight: 700; margin: 8px 0; }
 .rschar { transform: translateX(-50%); display: flex; align-items: flex-end; }
 .rschar .bchar { height: 100%; }
 .room-kwarto .rschar { left: 62%; bottom: 26%; height: 36%; }
-.room-baul .rschar { left: 70%; bottom: 24%; height: 36%; }
+.room-baul .rschar { left: 52%; bottom: 24%; height: 36%; }
 .room-sala .rschar { left: 77%; bottom: 38.5%; height: 31%; }
 .roomstage .potscene.inbanner { left: 91%; bottom: 36%; right: auto; width: 12%; transform: translateX(-50%); }
 .roomstage .potscene.inbanner::before { display: none; }
@@ -208,11 +208,12 @@ details summary { cursor: pointer; font-weight: 700; margin: 8px 0; }
 .hero .stage { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1600 / 860; transform: translateX(-50%); }
 .hero .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero .field { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
-.hero .lupa { position: absolute; left: -3%; width: 106%; bottom: -1.5%; height: auto; }
-.hero .kubo { position: absolute; left: 13%; width: 30%; bottom: 3.6%; height: auto; filter: drop-shadow(0 6px 0 rgba(0,0,0,.12)); }
-.hero .companion { position: absolute; left: 53%; width: 18%; bottom: 3.6%; height: 40%; display: flex; justify-content: center; align-items: flex-end; }
+/* plain grass field in front, so she stands on grass, not in the rice paddy */
+.hero .ground { position: absolute; left: -2%; right: -2%; bottom: 0; height: 21%; background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.08) 0 2px, transparent 3px) 0 0 / 38px 22px, radial-gradient(circle at 70% 60%, rgba(40,80,20,.18) 0 2px, transparent 3px) 0 0 / 46px 26px, linear-gradient(#a9d45c, #84b83f); border-top: 3px solid #3c5a1d; border-radius: 50% 50% 0 0 / 18% 18% 0 0; }
+.hero .kubo { position: absolute; left: 13%; width: 30%; bottom: 6%; height: auto; filter: drop-shadow(0 6px 0 rgba(0,0,0,.12)); }
+.hero .companion { position: absolute; left: 53%; width: 18%; bottom: 5%; height: 40%; display: flex; justify-content: center; align-items: flex-end; }
 .hero .comp { height: 100%; width: auto; max-width: none; }
-.hero .pet { position: absolute; left: 70%; bottom: 3.6%; height: 15%; width: auto; }
+.hero .pet { position: absolute; left: 70%; bottom: 5%; height: 15%; width: auto; }
 .hero .bubble, .scene .bubble { position: absolute; right: 4%; top: 7%; max-width: 46%; background: var(--card); border: 2.5px solid var(--line); border-radius: 18px; padding: 10px 14px; font-weight: 700; box-shadow: var(--shs); font-size: .95rem; }
 .hero .bubble::after { content: ""; position: absolute; right: 22%; bottom: -14px; border: 7px solid transparent; border-top-color: var(--line); border-width: 14px 8px 0; }
 .herochip { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 6px 12px 6px 6px; box-shadow: var(--shs); }
@@ -417,7 +418,7 @@ body.night .roomlink em { color: var(--gold); }
 /* ---------- Ako ---------- */
 .akoprev { text-align: center; position: sticky; top: 90px; }
 .akoprev .stage { position: relative; height: 340px; border-radius: 16px; border: 2px solid var(--line); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 12px; }
-.akoprev .stage.plain { background: #3f8fd8; }
+.akoprev .stage.plain { background: #fff; border: 1px solid #e6e1d8; }
 .tile .tchar.head { height: 90px; border-radius: 50%; }
 .akoprev .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .akoprev .bigchar { position: relative; height: 92%; width: auto; } .akoprev .pet { position: relative; height: 34%; margin-left: -20px; }
@@ -578,3 +579,28 @@ small.fx { display: block; color: var(--muted); font-weight: 700; font-size: .78
 .road { position: relative; height: 64px; border-bottom: 6px dashed var(--line); border-radius: 4px; overflow: hidden; background: linear-gradient(transparent 70%, color-mix(in srgb, var(--nipa) 30%, transparent) 70%); }
 .jeep { position: absolute; bottom: 0; left: -110px; width: 100px; animation: jeep 1.8s cubic-bezier(.5,0,.4,1) forwards; } .jeep svg { width: 100%; display: block; }
 @keyframes jeep { to { left: calc(100% + 10px); } }
+
+/* Kwarto at night: asleep on the banig under the kulambo; the room name moves to the top right so it doesn't cover her */
+.rsbed { left: 0%; top: 39%; bottom: auto; height: 50%; width: 24%; transform: rotate(-14deg); }
+.rsbed .bchar { position: absolute; left: 50%; top: 0; height: 100%; width: auto; transform: translateX(-50%); filter: none; }
+.rsbed { display: block; }
+.rsbed .kumot { position: absolute; left: 18%; right: 18%; top: 57%; bottom: -4%; background: repeating-linear-gradient(90deg, #d6453d 0 10px, #f2b33d 10px 18px, #f7f1e5 18px 22px); border: 3px solid var(--line); border-radius: 18px 18px 26px 26px; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.room-kwarto.night .bannertxt, .room-kwarto:has(.rsbed) .bannertxt { left: auto; right: 18px; }
+
+/* Year preview on the dashboard */
+.yearprev { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.ymonth { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px; border: 2px solid var(--line); border-radius: 14px; background: #fffaf0; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.ymonth .ykubo { width: 100%; aspect-ratio: 4/3; border-radius: 10px; background: linear-gradient(#bfe3f7 0 62%, #8cc152 62%); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.ymonth .ykubo img { width: 86%; height: 86%; object-fit: contain; object-position: bottom; }
+.ymonth b { font-size: 15px; }
+.ymonth small { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.ymonth .ypart { width: 18px; height: 18px; object-fit: contain; }
+.ymonth i { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: #eee6d6; }
+.ymonth.done i { background: #cdeec0; color: #2d6a1f; }
+.ymonth.now { border-color: #e0782b; box-shadow: 0 0 0 3px #f6c79f; }
+.ymonth.now i { background: #e0782b; color: #fff; }
+.ymonth.soon .ykubo { filter: grayscale(.75) opacity(.7); }
+.ybig { border-radius: 14px; background: linear-gradient(#bfe3f7 0 62%, #8cc152 62%); text-align: center; padding: 12px 12px 0; margin: 8px 0 12px; }
+.ybig img { width: 70%; max-width: 360px; }
+@media (max-width: 900px) { .yearprev { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 520px) { .yearprev { grid-template-columns: repeat(3, 1fr); gap: 8px; } .ymonth small { font-size: 11px; } }
