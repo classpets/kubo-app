@@ -23,7 +23,7 @@ VIEWS.ako = () => {
   return `
   <div class="grid ako-grid">
     <section class="card span4 akoprev">
-      <div class="stage plain">${charImg({}, "bigchar")}</div>
+      <div class="stage plain"><span class="floor"></span>${charImg({}, "bigchar")}${petImg("pet")}</div>
       <h1>${u(S.profile.name || "Ako")}</h1>
       <p class="muted">${GENDERS.find(x => x[0] === g)[1]} · ${TONE_NAMES[c.tone]} · ${(HAIRS.find(h => h[0] === c.hair) || ["", "—"])[1]} · ${(LOOKS.find(l => l[0] === c.look) || ["", "Pambahay"])[1]}</p>
       ${premium() ? "" : `<p class="muted small">${lockIcon} Free: all skin tones, 4 hairstyles, ${C.free.outfits.length - 1} work outfits, every expression and every pet. Go Premium for every outfit and hairstyle.</p>`}

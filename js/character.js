@@ -55,6 +55,12 @@ function lockReason(kind, item) {
 
 /* ---------- image compositing ---------- */
 const imgCache = {}, charCache = {};
+const cleanCache = {};
+function cleanHair(hi, n) {
+  if (cleanCache[n]) return cleanCache[n];
+  const c = document.createElement("canvas"); c.width = hi.width; c.height = hi.height; const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(hi, 0, 0); defringe(x, hi.width, hi.height, 5); return cleanCache[n] = c;
+}
 function loadArt(n) {
   if (!imgCache[n]) imgCache[n] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `img/${n}.webp`; });
   return imgCache[n];
@@ -121,6 +127,45 @@ function defringe(c, w, h, passes = 4) { if (window.NODEF) return;
   }
   c.putImageData(d, 0, 0);
 }
+/* The face drawings leave a pale sliver between each ear and the head: paint it skin. Only the outer sides
+   of the face box are touched, so eye shine and glasses stay white. */
+function earFill(c, w, h, box, tone) {
+  const [bx0, by0, bx1, by1] = box, cx = (bx0 + bx1) / 2, half = (bx1 - bx0) / 2, d = c.getImageData(0, 0, w, h), p = d.data;
+  for (let y = Math.max(0, by0); y < Math.min(h, by1); y++) for (let x = 0; x < w; x++) {
+    if (Math.abs(x - cx) < half * .72) continue;
+    const i = (y * w + x) * 4; if (p[i + 3] < 120) continue;
+    const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]);
+    if (mn > 200 && mx - mn < 40) { p[i] = tone[0]; p[i + 1] = tone[1]; p[i + 2] = tone[2]; }
+  }
+  c.putImageData(d, 0, 0);
+}
+/* Little see-through holes left where pieces meet (inside the ears, at a hair parting): fill each hole that
+   the outside can't reach with the colour around it (skin at the ears, hair at the parting). */
+function fillHeadHoles(ctx, w, h, hb) {
+  const y0 = Math.max(0, Math.floor(hb.headCy - hb.headH * .75)), y1 = Math.min(h, Math.ceil(hb.headCy + hb.headH * .6));
+  const x0 = Math.max(0, Math.floor(hb.headCx - hb.headH)), x1 = Math.min(w, Math.ceil(hb.headCx + hb.headH));
+  const W = x1 - x0, H = y1 - y0; if (W < 4 || H < 4) return;
+  const d = ctx.getImageData(x0, y0, W, H), p = d.data, N = W * H, open = new Uint8Array(N), out = new Uint8Array(N), st = [];
+  for (let k = 0; k < N; k++) if (p[k * 4 + 3] < 140) open[k] = 1;
+  for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const k = y * W + x; if (open[k] && !out[k]) { out[k] = 1; st.push(k); } }
+  for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const k = y * W + x; if (open[k] && !out[k]) { out[k] = 1; st.push(k); } }
+  const nb = k => { const x = k % W; return [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, k - W, k + W]; };
+  while (st.length) { const k = st.pop(); for (const n of nb(k)) if (n >= 0 && n < N && open[n] && !out[n]) { out[n] = 1; st.push(n); } }
+  const done = new Uint8Array(N);
+  for (let k0 = 0; k0 < N; k0++) {
+    if (!open[k0] || out[k0] || done[k0]) continue;
+    const hole = [k0]; done[k0] = 1; let r = 0, g = 0, b = 0, c = 0;
+    for (let j = 0; j < hole.length; j++) for (const n of nb(hole[j])) {
+      if (n < 0 || n >= N) continue;
+      if (open[n]) { if (!out[n] && !done[n]) { done[n] = 1; hole.push(n); } continue; }
+      const i = n * 4; if ((p[i] + p[i + 1] + p[i + 2]) / 3 < 150) continue; // outlines and hair don't count r += p[i]; g += p[i + 1]; b += p[i + 2]; c++;
+    }
+    if (hole.length > hb.headH * hb.headH * .05) continue; // only small holes
+    if (c) { r /= c; g /= c; b /= c; } else [r, g, b] = hb.tone; // ringed by outline only (inside an ear): skin
+    for (const k of hole) { const i = k * 4; p[i] = r; p[i + 1] = g; p[i + 2] = b; p[i + 3] = 255; }
+  }
+  ctx.putImageData(d, x0, y0);
+}
 /* Main colour of a hairstyle (average of its darker pixels), used to fill the scalp behind the face */
 const hairTint = {};
 function hairColor(hi, n) {
@@ -172,7 +217,7 @@ async function drawChar(opts, plain) {
       // so two sets of ears don't leave a gap. Hats and the neck stay.
       const [x0, y0, x1, y1] = fm, w = x1 - x0, h = y1 - y0;
       c1.save(); c1.beginPath(); c1.rect(0, 0, f1.width, y1 - h * .12); c1.clip();
-      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * .72, h * .62, 0, 0, Math.PI * 2);
+      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * .8, h * .62, 0, 0, Math.PI * 2);
       if (HATS.includes(fig)) c1.rect((x0 + x1) / 2 - w * .85, 0, w * 1.7, (y0 + y1) / 2); // the outfit's own hat goes too, so the hair always sits the same way
       c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
     }
@@ -181,19 +226,19 @@ async function drawChar(opts, plain) {
       // the head: interior of the head shape, ears left out. Hats cut the top, so width sets the size too.
       const [hx0, hy0, hx1, hy1] = fm;
       const headH = Math.max(hy1 - hy0, (hx1 - hx0) / 0.95), headCx = padX + (hx0 + hx1) / 2, headCy = padTop + hy1 - headH / 2;
-      headBox = { headH, headCx, headCy };
+      headBox = { headH, headCx, headCy, tone };
       // 2. face: its round shape is fitted to the head
       const fc = await loadArt(opts.face), fmeta = M.face[opts.face] || [0, 0, fc.width, fc.height];
       const [bx0, by0, bx1, by1] = fmeta, s = headH / (by1 - by0);
       const f2 = document.createElement("canvas"); f2.width = fc.width; f2.height = fc.height; const c2 = f2.getContext("2d", { willReadFrequently: true });
-      c2.drawImage(fc, 0, 0); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone); if (!plain) defringe(c2, fc.width, fc.height);
+      c2.drawImage(fc, 0, 0); recolor(c2, fc.width, fc.height, isPeach, [250, 188, 138], tone); if (!plain) { defringe(c2, fc.width, fc.height); earFill(c2, fc.width, fc.height, fmeta, tone); }
       ctx.drawImage(f2, headCx - (bx0 + bx1) / 2 * s, headCy - (by0 + by1) / 2 * s, fc.width * s, fc.height * s);
       // 3. hair: the face opening matches the face width and sits on the chin line.
       //    Long hair goes behind the body; only the part around the head is drawn in front of the face.
       if (opts.hair && opts.hair !== "none") {
         const hm = M.hair[opts.hair], hatFit = false, salakot = false;
         if (hm) {
-          const hi = await loadArt(opts.hair), s2 = headH / (hm[2] - hm[0]), chin = headCy + headH / 2;
+          const hi0 = await loadArt(opts.hair), hi = plain ? hi0 : cleanHair(hi0, opts.hair), s2 = headH / (hm[2] - hm[0]), chin = headCy + headH / 2;
           const hx = headCx - (hm[0] + hm[2]) / 2 * s2, hy = chin - hm[3] * s2, hw = hi.width * s2, hh = hi.height * s2;
           // Under a hat (the outfit's own, or the salakot) only the hair below the brim shows
           const brim = hatFit ? headCy - headH * .22 : salakot ? headCy - headH * .3 : -1e9;
@@ -210,7 +255,7 @@ async function drawChar(opts, plain) {
           if (opts.hair !== "hair-buzz-cut" && !hatFit) { ctx.fillStyle = hairColor(hi, opts.hair); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .05, headH * .47, headH * .52, 0, Math.PI, Math.PI * 2); ctx.fill(); } // scalp, so no gap shows between hairline and face
           ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair behind
           ctx.drawImage(top, 0, 0); // body and face over it
-          if (!hatFit) {
+          if (!hatFit && opts.hair !== "hair-buzz-cut") {
             ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, brim), cv.width, cv.height); ctx.clip();
             ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .08, headH * .64, headH * .66, 0, 0, Math.PI * 2); ctx.clip();
             ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair framing the face
@@ -227,6 +272,7 @@ async function drawChar(opts, plain) {
         ctx.drawImage(ai, headCx - aCx * s3, headCy - aCy * s3, ai.width * s3, ai.height * s3);
       }
     }
+    if (headBox && !plain) fillHeadHoles(ctx, cv.width, cv.height, headBox);
     // small round pictures (menu, top bar): a square around the head, face in the middle
     if (opts.head && headBox) {
       const side = Math.round(headBox.headH * 1.75), t = document.createElement("canvas"); t.width = t.height = side;
