@@ -59,7 +59,20 @@ const cleanCache = {};
 function cleanHair(hi, n) {
   if (cleanCache[n]) return cleanCache[n];
   const c = document.createElement("canvas"); c.width = hi.width; c.height = hi.height; const x = c.getContext("2d", { willReadFrequently: true });
-  x.drawImage(hi, 0, 0); defringe(x, hi.width, hi.height, 5); return cleanCache[n] = c;
+  x.drawImage(hi, 0, 0); defringe(x, hi.width, hi.height, 5);
+  // hair is dark: any pale, greyish pixel still touching the see-through edge is leftover sticker outline
+  const d = x.getImageData(0, 0, hi.width, hi.height), p = d.data, w = hi.width, W4 = w * 4;
+  for (let k = 0; k < 4; k++) {
+    const kill = [];
+    for (let y = 1; y < hi.height - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
+      const i = y * W4 + xx * 4; if (p[i + 3] < 30) continue;
+      const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]);
+      if ((p[i] + p[i + 1] + p[i + 2]) / 3 < 140 || mx - mn > 70) continue;
+      if (p[i - 1] < 40 || p[i + 7] < 40 || p[i - W4 + 3] < 40 || p[i + W4 + 3] < 40) kill.push(i);
+    }
+    if (!kill.length) break; for (const i of kill) p[i + 3] = 0;
+  }
+  x.putImageData(d, 0, 0); return cleanCache[n] = c;
 }
 function loadArt(n) {
   if (!imgCache[n]) imgCache[n] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `img/${n}.webp`; });
@@ -135,7 +148,7 @@ function earFill(c, w, h, box, tone) {
     if (Math.abs(x - cx) < half * .72) continue;
     const i = (y * w + x) * 4; if (p[i + 3] < 120) continue;
     const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]);
-    if (mn > 200 && mx - mn < 40) { p[i] = tone[0]; p[i + 1] = tone[1]; p[i + 2] = tone[2]; }
+    if (mn > 175 && mx - mn < 65 && mx > 215) { p[i] = tone[0]; p[i + 1] = tone[1]; p[i + 2] = tone[2]; }
   }
   c.putImageData(d, 0, 0);
 }
@@ -161,7 +174,9 @@ function fillHeadHoles(ctx, w, h, hb) {
       const i = n * 4; if ((p[i] + p[i + 1] + p[i + 2]) / 3 < 150) continue; // outlines and hair don't count r += p[i]; g += p[i + 1]; b += p[i + 2]; c++;
     }
     if (hole.length > hb.headH * hb.headH * .05) continue; // only small holes
-    if (c) { r /= c; g /= c; b /= c; } else [r, g, b] = hb.tone; // ringed by outline only (inside an ear): skin
+    let cy = 0; for (const k of hole) cy += Math.floor(k / W); cy = y0 + cy / hole.length;
+    if (hb.hair && cy < hb.headCy - hb.headH * .3) { const hc = parseInt(hb.hair.slice(1), 16); [r, g, b] = [hc >> 16, (hc >> 8) & 255, hc & 255]; } // above the forehead: hair
+    else if (c) { r /= c; g /= c; b /= c; } else [r, g, b] = hb.tone; // ringed by outline only (inside an ear): skin
     for (const k of hole) { const i = k * 4; p[i] = r; p[i + 1] = g; p[i + 2] = b; p[i + 3] = 255; }
   }
   ctx.putImageData(d, x0, y0);
@@ -252,7 +267,7 @@ async function drawChar(opts, plain) {
           tc.drawImage(cv, 0, 0); // figure + face so far
           ctx.clearRect(0, 0, cv.width, cv.height);
           ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, brim), cv.width, cv.height); ctx.clip();
-          if (opts.hair !== "hair-buzz-cut" && !hatFit) { ctx.fillStyle = hairColor(hi, opts.hair); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .05, headH * .47, headH * .52, 0, Math.PI, Math.PI * 2); ctx.fill(); } // scalp, so no gap shows between hairline and face
+          if (opts.hair !== "hair-buzz-cut" && !hatFit) { ctx.fillStyle = hairColor(hi, opts.hair); ctx.beginPath(); ctx.ellipse(headCx, headCy - headH * .05, headH * .47, headH * .64, 0, Math.PI, Math.PI * 2); ctx.fill(); headBox.hair = ctx.fillStyle; } // scalp, so no gap shows between hairline and face
           ctx.drawImage(hi, hx, hy, hw, hh); ctx.restore(); // hair behind
           ctx.drawImage(top, 0, 0); // body and face over it
           if (!hatFit && opts.hair !== "hair-buzz-cut") {

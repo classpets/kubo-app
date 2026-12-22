@@ -92,7 +92,7 @@ VIEWS.settings = () => {
     </section>
   </div>`;
 };
-const APP_VERSION = "2.5.2";
+const APP_VERSION = "2.5.3";
 onForm("set-profile", d => { S.profile.name = d.name.trim(); S.profile.planner = d.planner.trim() || "Ang Kubo Ko"; S.settings.waterGoal = clamp(parseInt(d.waterGoal) || 8, 4, 16); S.profile.ofw = !!d.ofw; save(); refresh(); toast("Saved."); });
 on("set-toggle", el => {
   const path = el.dataset.k.split("."), last = path.pop(), o = path.reduce((x, k) => x[k], S.settings);
