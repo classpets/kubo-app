@@ -608,3 +608,23 @@ small.fx { display: block; color: var(--muted); font-weight: 700; font-size: .78
 .ybig img { width: 70%; max-width: 360px; }
 @media (max-width: 900px) { .yearprev { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 520px) { .yearprev { grid-template-columns: repeat(3, 1fr); gap: 8px; } .ymonth small { font-size: 11px; } }
+
+/* Bills: same-width action button so every name and due line starts and ends in the same place */
+.bill .btn { min-width: 92px; justify-content: center; text-align: center; flex: none; }
+.bill .bt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bill .bt small .amt { white-space: nowrap; }
+@media (max-width: 520px) { .bill .bt small .sep { display: none; } .bill .bt small .amt { display: block; } .bill .btn { min-width: 84px; } }
+/* 7 skin tones: 4 on top, 3 centred below, on every screen */
+.tiles.tab-tone { grid-template-columns: repeat(8, 1fr); }
+.tiles.tab-tone > .tile { grid-column: span 2; }
+.tiles.tab-tone > .tile:nth-child(5) { grid-column: 2 / span 2; }
+.restbtn { margin: 6px 0 4px; display: inline-flex; align-items: center; gap: 6px; } .restbtn .bi { width: 22px; height: 22px; }
+/* small phones (320 to 380 px wide): the greeting gives way so the top buttons never push past the screen */
+.top > :first-child { min-width: 0; }
+.top h1, .top .greet, .top .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .top { gap: 6px; padding-left: 10px; padding-right: 10px; } .top-actions { gap: 5px; } .iconbtn { width: 34px; height: 34px; padding: 4px; } .iconbtn img { width: 22px; height: 22px; } .avbtn { width: 36px; height: 36px; } .top h1 { font-size: 1.05rem; } }
+@media (max-width: 380px) { .bottom a span, .bottom a small { font-size: 10px; } }
+.hello { min-width: 0; } .hello b, .hello small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .brand-m img { height: 28px; } .hello b { font-size: 1rem; } }
+.tiles.tab-tone .tile b { font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 520px) { .bill .bst { font-size: .72rem; } }

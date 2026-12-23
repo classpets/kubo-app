@@ -44,7 +44,7 @@ function billCard(b) {
   const art = st === "paid" ? k.paid : st === "overdue" ? k.late : st === "soon" ? "notif-due-soon" : k.on;
   return `<div class="bill st-${st}">
     ${img(art, "billart", "")}
-    <div class="bt"><b>${esc(b.name)}</b><small>Due every ${ordinal(b.dueDay)} · ${money(b.amount)}</small>
+    <div class="bt"><b>${esc(b.name)}</b><small>Due every ${ordinal(b.dueDay)}<span class="sep"> · </span><span class="amt">${money(b.amount)}</span></small>
     <span class="bst">${{ paid: "Bayad na ✓", overdue: "Lampas na sa due!", soon: "Malapit na ang due", ok: "Okay pa" }[st]}</span></div>
     ${st === "paid" ? `<button class="btn xs ghost" data-act="bill-unpay" data-id="${b.id}">Undo</button>` : `<button class="btn sm" data-act="bill-pay" data-id="${b.id}">Bayad na</button>`}
     <button class="del" data-act="bill-edit" data-id="${b.id}" aria-label="Edit bill">✎</button>

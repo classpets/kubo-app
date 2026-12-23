@@ -16,7 +16,7 @@ const LOOKS = [
 /* Hairstyles shown for each gender. The first 4 of each are free (see config.js). */
 const GENDER_HAIR = {
   girl: ["hair-bob", "hair-ponytail", "hair-long-straight", "hair-bun", "hair-long-wavy", "hair-curly", "hijab", "none"],
-  boy: ["hair-short-tousled", "hair-short-side-swept", "hair-buzz-cut", "hair-curly", "none"]
+  boy: ["hair-short-tousled", "hair-short-side-swept", "hair-buzz-cut", "hair-curly"]
 };
 const HAIRS = [["none", "Kalbo"], ["hair-short-tousled", "Gulo-gulo"], ["hair-bob", "Bob"], ["hair-ponytail", "Ponytail"], ["hair-buzz-cut", "Semi-kal"], ["hair-short-side-swept", "Side swept"], ["hair-bun", "Bun"], ["hair-long-straight", "Mahaba"], ["hair-long-wavy", "Wavy"], ["hair-curly", "Kulot"], ["hijab", "Hijab"]];
 const FACES = [["face-happy", "Masaya"], ["face-lashes", "Lashes"], ["face-freckles", "Pekas"], ["face-beauty-mark", "Nunal"], ["face-round-glasses", "Bilog na salamin"], ["face-square-glasses", "Square na salamin"], ["face-smiling-eyes-closed", "Ngiting pikit"]];
@@ -31,19 +31,24 @@ const gender = () => S.char.gender === "boy" ? "boy" : "girl";
 function setGender(g) {
   const G = GENDERS.find(x => x[0] === g) || GENDERS[0];
   S.char.gender = G[0];
+  if (G[0] === "boy" && GIRL_ONLY.includes(S.char.look)) S.char.look = "body";
   if (!GENDER_HAIR[G[0]].includes(S.char.hair) || !canUse("hair", S.char.hair)) S.char.hair = G[2].hair;
   if (!S.char.face || S.char.face === GENDERS.find(x => x[0] !== G[0])[2].face) S.char.face = G[2].face;
 }
 const HEADWEAR = ["accessory-salakot-hat", "accessory-crown"];
-const HATS = ["accessory-salakot-hat", "outfit-chef", "outfit-seafarer", "outfit-construction-worker"];
+const HATS = ["accessory-salakot-hat", "outfit-chef", "outfit-seafarer", "outfit-construction-worker", "outfit-call-center-agent"];
 
 /* Who can wear what: free list in config, earned rewards marked free, or Premium */
 function rewardFor(kind, item) { return REWARDS.find(r => r.kind === kind && r.item === item); }
+const GIRL_ONLY = ["outfit-office-worker", "outfit-housekeeper", "outfit-filipiniana", "outfit-student-uniform"];
+const BOY_FREE = ["outfit-chef", "outfit-barong-tagalog"]; // so boys also get 6 free work outfits
+const looksFor = g => LOOKS.filter(([id]) => !id.startsWith("accessory-") && !(g === "boy" && GIRL_ONLY.includes(id)));
 function canUse(kind, item) {
   if (item === "none" || item === "" || kind === "expr") return true;
   const F = C.free;
   const list = { hair: (F.hair[gender()] || []), look: F.outfits, pet: F.pets, face: F.faces }[kind] || [];
   if (list.includes(item)) return true;
+  if (kind === "look" && gender() === "boy" && BOY_FREE.includes(item)) return true;
   if (premium()) { const r = rewardFor(kind, item); return !r || earned(r); }
   const r = rewardFor(kind, item); return !!(r && r.free && earned(r));
 }
@@ -181,6 +186,21 @@ function fillHeadHoles(ctx, w, h, hb) {
   }
   ctx.putImageData(d, x0, y0);
 }
+/* Boys' home clothes: the drawing's cream top and shorts become a blue t-shirt and dark shorts, so it doesn't read as a girl's crop top */
+function boyHomeClothes(c, w, h) {
+  const d = c.getImageData(0, 0, w, h), p = d.data;
+  for (let y = Math.floor(h * .33); y < Math.floor(h * .66); y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4; if (p[i + 3] < 100) continue;
+    const r = p[i], g = p[i + 1], b = p[i + 2], m = (r + g + b) / 3;
+    if (m < 170 || r - b > 70 || r < b) continue; // cream cloth only: not skin (much redder), not outline
+    let edge = false; for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h || p[(yy * w + xx) * 4 + 3] < 100) edge = true; }
+    if (edge) continue; // the pale sticker border around the figure stays (it is peeled off later)
+    const f = m / 235, shirt = y < h * .535;
+    const col = shirt ? [86, 140, 210] : [70, 78, 96];
+    p[i] = col[0] * f; p[i + 1] = col[1] * f; p[i + 2] = col[2] * f;
+  }
+  c.putImageData(d, 0, 0);
+}
 /* Main colour of a hairstyle (average of its darker pixels), used to fill the scalp behind the face */
 const hairTint = {};
 function hairColor(hi, n) {
@@ -199,7 +219,7 @@ const SELF_FACE = ["pose-panic-with-tabo", "pose-relief-with-receipt", "pose-bro
 /* Climbing poses draw the head off to the left of the body: move the head over the neck (share of head width) */
 const HEAD_SHIFT = { "pose-climbing-ladder-1": .22, "pose-climbing-ladder-2": .22 };
 const FRAME = { top: .3, side: .6 }; // top room fits the tallest hair (bun, ponytail) and the crown
-function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || "", o.head ? "h" : ""].join("|"); }
+function charKey(o) { return [o.fig, o.face, o.hair, o.tone, o.acc || "", o.head ? "h" : "", o.boy ? "b" : ""].join("|"); }
 /* Returns a data URL (or, where pixels can't be read, a canvas) of the finished character. opts: {fig, face, hair, tone} */
 async function drawChar(opts, plain) {
   const key = charKey(opts) + (plain ? "|p" : "");
@@ -218,6 +238,7 @@ async function drawChar(opts, plain) {
     c1.drawImage(fi, 0, 0);
     if (fm && fm[6] === "g") recolor(c1, fi.width, fi.height, isGrey, [218, 206, 200], tone);
     else recolor(c1, fi.width, fi.height, isPeach, [250, 202, 162], tone);
+    if (opts.boy && fig === "skin1") boyHomeClothes(c1, fi.width, fi.height);
     if (!plain) defringe(c1, fi.width, fi.height); // after recolouring, so light grey skin isn't mistaken for the outline
     if (fm && HEAD_SHIFT[fig]) {
       const [x0, y0, x1, y1] = fm, ecx = (x0 + x1) / 2 - 5, ecy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + 13, ry = (y1 - y0) / 2 + 7, dx = Math.round((x1 - x0) * HEAD_SHIFT[fig]);
@@ -231,8 +252,8 @@ async function drawChar(opts, plain) {
       // take away the drawing's own head (ears and pale edge too): the face art brings its own head and ears,
       // so two sets of ears don't leave a gap. Hats and the neck stay.
       const [x0, y0, x1, y1] = fm, w = x1 - x0, h = y1 - y0;
-      c1.save(); c1.beginPath(); c1.rect(0, 0, f1.width, y1 - h * .12); c1.clip();
-      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * .8, h * .62, 0, 0, Math.PI * 2);
+      c1.save(); c1.beginPath(); c1.rect(0, 0, f1.width, y1 - h * (fig === "outfit-call-center-agent" ? -.02 : .12)); c1.clip();
+      c1.beginPath(); c1.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * (fig === "outfit-call-center-agent" ? .98 : .8), h * .62, 0, 0, Math.PI * 2);
       if (HATS.includes(fig)) c1.rect((x0 + x1) / 2 - w * .85, 0, w * 1.7, (y0 + y1) / 2); // the outfit's own hat goes too, so the hair always sits the same way
       c1.clip(); c1.clearRect(0, 0, f1.width, f1.height); c1.restore();
     }
@@ -315,6 +336,7 @@ function migrateChar() {
   S.char.acc = ""; // no more accessories
   delete S.char.pose; delete S.char.preset; // poses now only show inside the rooms
   if (!S.char.gender) S.char.gender = GENDER_HAIR.boy.slice(0, 3).includes(S.char.hair) ? "boy" : "girl";
+  if (S.char.gender === "boy") { if (GIRL_ONLY.includes(S.char.look)) S.char.look = "body"; if (!GENDER_HAIR.boy.includes(S.char.hair)) S.char.hair = GENDER_HAIR.boy[0]; }
   S.char.v3 = 1;
   // Kubo used to be for OFWs only: people already set up keep their Padala and Balikbayan tabs
   if (!S.v4) { if (S.profile.onboarded) S.profile.ofw = true; S.v4 = 1; }
@@ -332,7 +354,7 @@ function moodFace() {
 function charImg(opts = {}, cls = "char", alt = "Your Kubo character") {
   /* The face you chose shows everywhere. Only the dashboard companion (opts.mood) changes face with your day,
      and only while Expression is set to Auto. */
-  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: "", head: !!opts.head };
+  const o = { fig: opts.fig || S.char.look || "body", face: opts.face || (opts.mood ? moodFace() : S.char.expr || S.char.face || "face-happy"), hair: opts.hair ?? S.char.hair, tone: opts.tone ?? S.char.tone, acc: "", head: !!opts.head, boy: (opts.gender || gender()) === "boy" };
   if (!opts.preview && !canUse("look", o.fig) && !/^pose-/.test(o.fig)) o.fig = "body"; // locked outfits still show in their own tile
   const id = "c" + uid(), hit = charCache[charKey(o)];
   if (typeof hit === "string") return `<img id="${id}" class="${cls} ready" alt="${esc(alt)}" src="${hit}">`;

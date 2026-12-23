@@ -40,6 +40,7 @@ function taskRow(t, opts = {}) {
     <div class="tt"><span class="tname">${esc(t.title)}</span><small><i class="dot"></i>${c[1]}${t.time ? " · " + fmtTime(t.time) : ""}${opts.showDate ? " · " + shortDate(t.date) : ""}${t.done && t.ing ? ` · nakuha: ${INGR.find(i => i[0] === t.ing)?.[1] || ""}` : ""}</small></div>
     <button class="star ${t.star ? "on" : ""}" data-act="task-star" data-id="${t.id}" aria-label="Priority">★</button>
     ${opts.leftover ? `<button class="btn xs" data-act="task-move" data-id="${t.id}" aria-label="Move to today">→ Today</button>` : ""}
+    <button class="del" data-act="task-edit" data-id="${t.id}" aria-label="Edit task: time, day, name">✎</button>
     <button class="del" data-act="task-del" data-id="${t.id}" aria-label="Delete task">×</button>
   </li>`;
 }
@@ -48,8 +49,8 @@ function taskForm(d, compact = false) {
   if (full) return lockCard(`Free plan: ${C.free.tasksPerDay} tasks a day`, "Premium gives you unlimited tasks, categories and leftovers.", true);
   return `<form class="addrow" data-form="task-add">
     <input name="title" placeholder="Ano'ng lulutuin today? (add a task)" maxlength="90" required aria-label="New task">
-    ${compact ? "" : `<select name="cat" aria-label="Category">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>
-    <input type="time" name="time" aria-label="Time (optional)">`}
+    ${compact ? "" : `<select name="cat" aria-label="Category">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>`}
+    <input type="time" name="time" aria-label="Time (optional)" title="Time (optional)">
     <input type="hidden" name="date" value="${d}">
     <button class="btn icon" aria-label="Add task">${img("action-add", "")}</button>
   </form>`;
@@ -116,6 +117,20 @@ function toggleTask(id, el) {
   save(); checkBadges(); refresh();
 }
 on("task-toggle", el => toggleTask(el.dataset.id, el));
+on("task-edit", el => {
+  const t = S.tasks.find(x => x.id === el.dataset.id); if (!t) return;
+  modal(`<h2>Edit task</h2><form data-form="task-save" class="stack">
+    <input type="hidden" name="id" value="${t.id}">
+    <label>Task<input name="title" value="${esc(t.title)}" maxlength="90" required></label>
+    <div class="row gap wrap"><label>Day<input type="date" name="date" value="${t.date}" required></label><label>Time<input type="time" name="time" value="${t.time || ""}"></label></div>
+    <label>Category<select name="cat">${CATS.map(c => `<option value="${c[0]}" ${c[0] === t.cat ? "selected" : ""}>${c[1]}</option>`).join("")}</select></label>
+    <div class="row gap end"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`);
+});
+onForm("task-save", d => {
+  const t = S.tasks.find(x => x.id === d.id); if (!t) return closeModal();
+  const was = t.date; t.title = d.title.trim() || t.title; t.date = d.date || t.date; t.time = d.time || ""; t.cat = d.cat || t.cat;
+  syncMeal(was); syncMeal(t.date); save(); closeModal(); refresh(); toast("Task saved", "action-done");
+});
 on("task-star", el => { const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.star = !t.star; save(); refresh(); } });
 on("task-del", el => { const i = S.tasks.findIndex(x => x.id === el.dataset.id); if (i >= 0) { const t = S.tasks.splice(i, 1)[0]; syncMeal(t.date); save(); refresh(); toast(`Deleted “${esc(t.title)}”. <button class="link" data-act="task-undo">Undo</button>`); lastDeleted = t; } });
 let lastDeleted = null;

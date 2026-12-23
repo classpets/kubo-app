@@ -5,6 +5,10 @@
    ============================================================ */
 window.KUBO_EN = {
   exact: {
+    "Rest day ngayon · tap to end": "Rest day today · tap to end", "Pahinga muna? Mark rest day": "Need a break? Mark a rest day", "Edit task": "Edit task",
+    "Babae o lalaki": "Girl or boy", "Babae": "Girl", "Lalaki": "Boy", "Silip sa 2027": "A peek at 2027", "Ganito mabubuo ang kubo mo, buwan-buwan": "How your kubo grows, month by month",
+    "Buo na": "Complete", "Ngayon": "Now", "🔒 Silip lang": "🔒 Preview only", "Lumipas": "Missed", "Silip lang": "Preview only",
+    "Silip lang muna.": "Preview only for now.", "Buo na ang piraso na ito. Ang galing mo!": "This piece is complete. Great job!", "Lumipas na ang buwan na ito.": "This month has passed.",
     "Wika at pera": "Language and money", "Kusina: kaldero, ingredients, ulam of the day, rest day": "Kusina: cooking pot, ingredients, dish of the day, rest day",
     "Your pose shows on the dashboard. Kubo also changes poses by itself: cheering when the kaldero is done, resting on rest days.": "Your pose shows on the dashboard. Kubo also changes poses by itself: cheering when the cooking pot is done, resting on rest days.",
     "Walang tubig! Tabo na lang ang natitira. Bayaran na ang tubig.": "No water! Only the tabo is left. Pay the water bill.",
@@ -111,6 +115,10 @@ window.KUBO_EN = {
   },
   // Sentences with names or numbers in them
   patterns: [
+    [/^(Babae|Lalaki) · (.+)$/, (m, g, rest) => [g === "Babae" ? "Girl" : "Boy", ...rest.split(" · ").map(x => tr(x, true) || x)].join(" · ")],
+    [/^Silip lang muna\. Mabubuksan ito sa (.+)\.$/, "Preview only for now. It opens on $1."],
+    [/^Ngayong (.+), idadagdag ang (.+) \((.+)\)\. Mag-check in ng (\d+) araw para mabuo ito\.$/, "In $1, the $2 ($3) is added. Check in on $4 days to complete it."],
+    [/^(\d+)\/(\d+) check-ins na ngayong buwan\.$/, "$1/$2 check-ins this month."],
     [/^Magandang (umaga|hapon|gabi)(, (.+))?!$/, (m, a, b, n) => `Good ${{ umaga: "morning", hapon: "afternoon", gabi: "evening" }[a]}${n ? ", " + n : ""}!`],
     [/^Magandang (umaga|hapon|gabi), (.+)! Check in na para may bagong piraso ang kubo natin\.$/, (m, a, n) => `Good ${{ umaga: "morning", hapon: "afternoon", gabi: "evening" }[a]}, ${n}! Check in so our kubo gets a new piece.`],
     [/^Uy (.+), overdue na ang (.+)! Bayaran na natin\?$/, "Hey $1, $2 is overdue! Shall we pay it?"],

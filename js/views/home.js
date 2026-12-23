@@ -47,6 +47,7 @@ VIEWS.home = () => {
     <section class="card span4 today-card">
       <h2>Ngayong araw</h2>
       ${checkinBox()}
+      <button class="btn xs ghost restbtn" data-act="rest-today">${img("duyan-hammock", "bi")} ${S.restDays[d] ? "Rest day ngayon · tap to end" : "Pahinga muna? Mark rest day"}</button>
       <ul class="glance">
         <li data-act="go" data-to="kusina" role="button" tabindex="0">${img("nav-kitchen-pot", "")}<span>Tasks</span><b>${done}/${ts.length}</b></li>
         <li data-act="go" data-to="sala" role="button" tabindex="0">${img("nav-calendar", "")}<span>Events today</span><b>${eventsOn(d).length}</b></li>
@@ -104,6 +105,11 @@ on("ymonth", el => {
     <div class="ybig">${img("kubo-lot-" + stage, "", `Kubo by the end of ${MONTHS[m]}`)}</div>
     <p>${img(p[2], "inl")} Ngayong ${MONTHS[m]}, idadagdag ang <b>${esc(p[0])}</b> (${esc(p[1].toLowerCase())}). Mag-check in ng ${C.checkinsPerMonth} araw para mabuo ito.</p>
     <p class="muted small">${st === "soon" ? `Silip lang muna. Mabubuksan ito sa ${MONTHS[m]} 1, ${C.year}.` : st === "done" ? "Buo na ang piraso na ito. Ang galing mo!" : st === "now" ? `${Math.min(monthCount(C.year, m), C.checkinsPerMonth)}/${C.checkinsPerMonth} check-ins na ngayong buwan.` : "Lumipas na ang buwan na ito."}</p>`);
+});
+on("rest-today", () => {
+  const d = today();
+  if (S.restDays[d]) delete S.restDays[d]; else { S.restDays[d] = true; toast("Rest day. Pahinga ka muna, deserve mo yan.", "duyan-hammock"); }
+  save(); checkBadges(); refresh();
 });
 on("checkin", el => {
   const d = today(); S.checkins[d] = el.dataset.f; S.moods[d] = el.dataset.f; save(); sfx("cheer"); burstAt(el);
